@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "school": {
+    "id": "gxtu",
+    "name": "广西工业学院",
+    "website": "https://www.gxtu.edu.cn/",
+    "collegeDirectory": "https://www.gxtu.edu.cn/jxjg/list.htm",
+    "programsPage": "https://www.gxtu.edu.cn/2026/0816/c70a101/page.htm"
+  },
+  "verifiedAt": "2026-12-18",
+  "note": "学院与专业名称按学校官网当前公示核对。年级、语种、班级/教学班以及各学期数据是否完整，仍需教务确认；本文件暂不用于直接生成学生端选项。",
+  "grades": [
+    "2026"
+  ],
+  "colleges": [
+    {
+      "id": "mech",
+      "name": "机电工程与自动化学院",
+      "website": "https://www.gxtu.edu.cn/jdxy/",
+      "majors": [
+        {
+          "id": "mechanical-engineering",
+          "name": "机械工程",
+          "exportNames": [
+            "机械工程"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electronics",
+      "name": "电子信息与集成电路学院",
+      "website": "https://www.gxtu.edu.cn/dzxx/",
+      "majors": [
+        {
+          "id": "electronic-information-science",
+          "name": "电子信息科学与技术",
+          "exportNames": [
+            "电子信息科学与技术"
+          ]
+        },
+        {
+          "id": "telecom-engineering-management",
+          "name": "电信工程及管理",
+          "exportNames": [
+            "电信工程与管理"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computing",
+      "name": "计算机学院",
+      "website": "https://www.gxtu.edu.cn/jsjxy/",
+      "majors": [
+        {
+          "id": "computer-science",
+          "name": "计算机科学与技术",
+          "exportNames": [
+            "计算机科学与技术"
+          ]
+        },
+        {
+          "id": "network-engineering",
+          "name": "网络工程",
+          "exportNames": [
+            "网络工程"
+          ]
+        },
+        {
+          "id": "digital-media-technology",
+          "name": "数字媒体技术",
+          "exportNames": [
+            "数字媒体技术"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "name": "设计与创意学院",
+      "website": "https://www.gxtu.edu.cn/sjycyxy/",
+      "majors": [
+        {
+          "id": "industrial-design",
+          "name": "工业设计",
+          "exportNames": [
+            "工业设计"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "name": "数智商务与供应链学院",
+      "website": "https://www.gxtu.edu.cn/szswygyl/",
+      "majors": [
+        {
+          "id": "big-data-management",
+          "name": "大数据管理与应用",
+          "exportNames": [
+            "大数据管理与应用"
+          ]
+        },
+        {
+          "id": "logistics-management",
+          "name": "物流管理",
+          "exportNames": [
+            "物流管理"
+          ]
+        }
+      ]
+    }
+  ]
+}
