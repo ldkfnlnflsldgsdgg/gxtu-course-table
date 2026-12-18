@@ -41,7 +41,7 @@
 - 发布文件：`timetable/manifest.json` 与 `timetable/releases/<revision>.json`。
 - 交接文档：`docs/课表程序交接文档-*.md`。
 
-当前发布地址（仓库公开后可用）：
+当前发布地址：
 
 ```text
 https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json
