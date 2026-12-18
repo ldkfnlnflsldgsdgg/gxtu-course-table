@@ -79,6 +79,13 @@ class AboutScreen extends StatelessWidget {
             Center(child: Text(AppMeta.name, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: scheme.onSurface))),
             const SizedBox(height: 4),
             Center(child: Text('版本 ${AppMeta.version} · Flutter', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant))),
+            const SizedBox(height: 4),
+            Center(
+              child: Text(
+                '基于 chengxixian/course-table 修改 · GPL-3.0',
+                style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+              ),
+            ),
             const SizedBox(height: 20),
             Row(children: [
               _Action(icon: PixelIcons.auto_awesome, label: '更新', onTap: () => _checkUpdate(context)),
@@ -86,36 +93,20 @@ class AboutScreen extends StatelessWidget {
               _Action(icon: PixelIcons.open_in_new, label: 'GitHub', onTap: () => _open(context, AppMeta.githubUrl)),
             ]),
             const SizedBox(height: 26),
-            Text('开发', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant)),
+            Text('开发与署名', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 8),
-            Material(
-              color: scheme.surfaceContainerLow,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: scheme.outlineVariant),
-              ),
-              child: InkWell(
-                onTap: () => _open(context, AppMeta.githubUrl),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 15, 10, 15),
-                  child: Row(children: [
-                    CircleAvatar(
-                      radius: 21,
-                      backgroundColor: scheme.primaryContainer,
-                      child: Icon(PixelIcons.open_in_new, size: 20, color: scheme.onPrimaryContainer),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text(AppMeta.owner, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Text('开发 / 维护', style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant)),
-                    ])),
-                    Icon(PixelIcons.chevron_right, size: 18, color: scheme.onSurfaceVariant),
-                    const SizedBox(width: 6),
-                  ]),
-                ),
-              ),
+            _PersonCard(
+              name: AppMeta.owner,
+              subtitle: '本修改版维护 / 广西工业学院课表适配',
+              icon: PixelIcons.tune_outlined,
+              onTap: () => _open(context, AppMeta.githubUrl),
+            ),
+            const SizedBox(height: 10),
+            _PersonCard(
+              name: AppMeta.originalOwner,
+              subtitle: '原项目作者 / chengxixian/course-table',
+              icon: PixelIcons.menu_book_outlined,
+              onTap: () => _open(context, AppMeta.originalUrl),
             ),
             const SizedBox(height: 10),
             Material(
@@ -129,13 +120,13 @@ class AboutScreen extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 leading: Icon(PixelIcons.menu_book_outlined, size: 19),
                 title: const Text('开源许可', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                subtitle: const Text('GNU General Public License v3.0', style: TextStyle(fontSize: 9)),
+                subtitle: const Text('${AppMeta.licenseName}（与原项目相同）', style: TextStyle(fontSize: 9)),
                 trailing: Icon(PixelIcons.chevron_right, size: 16),
                 onTap: () => showLicensePage(context: context, applicationName: AppMeta.name, applicationVersion: AppMeta.version),
               ),
             ),
             const SizedBox(height: 6),
-            Text('含改编自 Classy（IMSX3D，GPL-3.0，commit 8a2499d）的 Kotlin 解析器；完整版权与修改说明见「第三方声明」。',
+            Text('原项目与本修改版均以 GPL-3.0 发布，原始版权归 chengxixian 及贡献者所有；另含改编自 Classy（IMSX3D，GPL-3.0，commit 8a2499d）的 Kotlin 解析器。完整版权与修改说明见「第三方声明」。',
                 style: TextStyle(fontSize: 9, height: 1.4, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 28),
             Container(
@@ -163,9 +154,10 @@ class AboutScreen extends StatelessWidget {
                 shape: const Border(),
                 collapsedShape: const Border(),
                 title: const Text('查看引用的开源项目', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Classy、Flutter、依赖库与字体', style: TextStyle(fontSize: 9)),
+                subtitle: const Text('原项目、Classy、Flutter、依赖库与字体', style: TextStyle(fontSize: 9)),
                 childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                 children: [
+                  _credit(context, 'course-table（原项目）', 'GPL-3.0', AppMeta.originalUrl),
                   _credit(context, 'Classy', 'GPL-3.0', 'https://github.com/IMSX3D/Classy'),
                   _credit(context, 'Flutter / Dart', 'BSD-3-Clause', 'https://github.com/flutter/flutter'),
                   _credit(context, 'dynamic_color', 'Apache-2.0', 'https://pub.dev/packages/dynamic_color'),
@@ -216,11 +208,75 @@ class AboutScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 8),
-            Text('登录信息以 AES-256-GCM 加密保存在本机应用私有存储；AI 导入会把当前页面可见文本（最多约 3 万字）发送到 Cloudflare，再转交智谱 AI 解析，其中 10–12 位数字会在云端脱敏；上传导入流程会在公开 PR 中公开学校名与网址。',
+            Text('本修改版不登录教务系统，不采集学号密码，也不上传课表或选择历史；你选择的学院、专业、年级、语种、班级和课表版本只保存在本机。',
                 style: TextStyle(fontSize: 9, height: 1.5, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 16),
-            Center(child: Text('源代码以 GPL-3.0 发布 · 非官方个人工具', style: TextStyle(fontSize: 8.5, color: scheme.outline))),
+            Center(child: Text('基于 chengxixian/course-table 修改 · GPL-3.0 · 非官方个人工具', style: TextStyle(fontSize: 8.5, color: scheme.outline))),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonCard extends StatelessWidget {
+  final String name;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  const _PersonCard({
+    required this.name,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 10, 15),
+          child: Row(children: [
+            CircleAvatar(
+              radius: 21,
+              backgroundColor: scheme.primaryContainer,
+              child: Icon(icon, size: 20, color: scheme.onPrimaryContainer),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(PixelIcons.chevron_right, size: 18, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+          ]),
         ),
       ),
     );

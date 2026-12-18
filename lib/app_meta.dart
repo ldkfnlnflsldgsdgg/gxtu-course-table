@@ -8,8 +8,8 @@ class AppMeta {
   /// user had installed: a 3.1.5 build still said 3.1.4 and kept offering
   /// itself as an update forever. [applyPackageInfo] fills them in during
   /// bootstrap; the fallbacks only cover a package_info failure.
-  static String version = '3.6.0';
-  static int build = 62;
+  static String version = '3.6.1';
+  static int build = 63;
 
   static void applyPackageInfo({
     required String version,
@@ -22,6 +22,11 @@ class AppMeta {
 
   static const owner = 'ldkfnlnflsldgsdgg';
   static const repo = 'gxtu-course-table';
+  static const originalOwner = 'chengxixian';
+  static const originalRepo = 'course-table';
+  static const originalUrl =
+      'https://github.com/$originalOwner/$originalRepo';
+  static const licenseName = 'GNU General Public License v3.0';
 
   /// Fixed public release locations. The app reads the small manifest from
   /// here and downloads only the selected combination, so adding a new

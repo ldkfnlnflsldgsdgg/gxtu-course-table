@@ -25,6 +25,8 @@
 17. 在线课表升级为 schemaVersion 2：manifest 自带学院/专业配置，每个组合一个不可变文件；客户端只下载当前组合，支持多版本本地保存、切换、删除、固定旧版本和回退内置课表。
 18. 课表更新地址固定到 `https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json`（含 jsDelivr / ghproxy 镜像）；App 自身更新地址改到新仓库。版本升级为 3.6.0（versionCode 62）。
 19. 设置页移除了原版的登录、已适配高校、网页导入、文件导入和 AI 设置入口，避免与本项目“只读取和分发课表、不上传信息”的原则冲突。
+20. 2026-12-18 发布虚拟测试课表 revision `2026-12-18-r3`（机械工程 1 班英语上/下学期，每天第 1-4 节同一课程，周一至周日，1-19 周），随后发布真实课表 revision `2026-12-18-r4` 恢复正式数据。
+21. 2026-12-18 更新“关于”页：明确本修改版基于 `chengxixian/course-table` 修改，增加原项目作者与本修改版维护者署名，保留 GPL-3.0 许可；同时更新隐私说明为当前版本实际行为。版本升级为 3.6.1（versionCode 63）。
 
 ## 学期起止日期
 

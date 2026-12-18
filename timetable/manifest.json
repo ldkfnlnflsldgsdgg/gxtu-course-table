@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "revision": "2026-12-18-r3",
-  "publishedAt": "2026-12-18T21:40:00+08:00",
-  "notes": "虚拟测试课表：机械工程 1 班 英语，上/下学期，周一至周日每天第 1-4 节为同一门测试课程，第 1-19 周。其他组合仍为真实课表；内置课表仍为真实课表。",
+  "revision": "2026-12-18-r4",
+  "publishedAt": "2026-12-18T21:50:00+08:00",
+  "notes": "恢复真实课表；v3.6.1 关于页署名更新。2026级9个专业，机械工程1/2班，其他专业默认一个班，英语/日语，下学期按当前教务导出使用。",
   "catalog": {
     "schemaVersion": 2,
     "school": {
@@ -345,9 +345,9 @@
       "language": "en",
       "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/en/1/1.json",
-      "sha256": "b1d473e695f8a6339a97773f86b6ce416547784ac7a4d81318b061c97c00adcc",
-      "size": 2675
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/1/1.json",
+      "sha256": "a4a19b56f43ab6908756b0c44760193ca7fd96b7ab39b98160f126bf585e2cb0",
+      "size": 23086
     },
     {
       "collegeId": "mech",
@@ -356,8 +356,8 @@
       "language": "jp",
       "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/jp/1/1.json",
-      "sha256": "4b771b41b4f6c543bda9deba02472015dbfd70fe3b66fa96bde68263f9b448eb",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/1/1.json",
+      "sha256": "8b13a3a5f018a5c0c94f0ff8ceb58f0b610896510e4dc2e8bce753ddd0a8229e",
       "size": 24432
     },
     {
@@ -367,9 +367,9 @@
       "language": "en",
       "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/en/1/2.json",
-      "sha256": "8d993b6e1c353759525447fccde3354929ab5e23df03ce68c779dbbbc88f5cab",
-      "size": 2675
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/1/2.json",
+      "sha256": "9ced3b851612ada9ba1f3d0255f4f5277e866f10ad3c4fc308193f10819c18dc",
+      "size": 24246
     },
     {
       "collegeId": "mech",
@@ -378,8 +378,8 @@
       "language": "jp",
       "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/jp/1/2.json",
-      "sha256": "d58af16f86d2e8aef234521f7aa2ae50e65cca40f5265cd20cd148d6ee2c39fb",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/1/2.json",
+      "sha256": "d80ddbc90457d55d50dca3da225825117c9b1bce74bef73b2835d1db532db471",
       "size": 23862
     },
     {
@@ -389,8 +389,8 @@
       "language": "en",
       "classId": "2",
       "term": 1,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/en/2/1.json",
-      "sha256": "fd6d1f0f05b5925b1db911d5bdb57f57ad3dfad8df47607c446c7361e8052319",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/2/1.json",
+      "sha256": "b8ba13b97f37c9ce65aa540cf32697b372fe6d99a056cd771687be7395d08062",
       "size": 22717
     },
     {
@@ -400,8 +400,8 @@
       "language": "jp",
       "classId": "2",
       "term": 1,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/jp/2/1.json",
-      "sha256": "4c0111ad7eff957a20d8fcd2136a3608c46111195381d96471edf1ceac1e3470",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/2/1.json",
+      "sha256": "af4fe9ca8b434cbb5b7d826c5e76f27c4f08601264f5e30273ed9368017d5e1e",
       "size": 24049
     },
     {
@@ -411,8 +411,8 @@
       "language": "en",
       "classId": "2",
       "term": 2,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/en/2/2.json",
-      "sha256": "1fb1ad502a0ccce585f63139bfbdc421e5c4f782b4cd6ed0dc53e821f18c167a",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/2/2.json",
+      "sha256": "0c8423d270c87f264542a19827742830925587cc2072478275cc5f505baa7fd8",
       "size": 28276
     },
     {
@@ -422,8 +422,8 @@
       "language": "jp",
       "classId": "2",
       "term": 2,
-      "file": "releases/2026-12-18-r3/mech/mechanical-engineering/2026/jp/2/2.json",
-      "sha256": "387253cec208006bd95c2243635ba9cf76c40cb7dc5e946afdd6a9379f7dce82",
+      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/2/2.json",
+      "sha256": "2e9bd3e7f028a7082e8b84c863ccd3243a326c1a45c4f1e88ea1785e14d6c3f7",
       "size": 27876
     },
     {
@@ -433,8 +433,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/electronics/electronic-information-science/2026/en/default/1.json",
-      "sha256": "643b099a2da69b6c1ad452646c57714ddc78260242782b1fe1d286f01d6bddbe",
+      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/en/default/1.json",
+      "sha256": "8af64f9bf0ffde6b346e8b87da95bf3d4dbe6b9d320ccab481bac73e692c0364",
       "size": 16506
     },
     {
@@ -444,8 +444,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/electronics/electronic-information-science/2026/jp/default/1.json",
-      "sha256": "5249930beaf4f9304610cbd64fd3c36e19d64091a9938fcb59167b0aabc20bd7",
+      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/jp/default/1.json",
+      "sha256": "9274f4c352333dfe8388205921e5d21698b46f63e78be3024f521554486e03ae",
       "size": 17666
     },
     {
@@ -455,8 +455,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/electronics/electronic-information-science/2026/en/default/2.json",
-      "sha256": "4892e37f9ab73c3f35cef2c963e0d46fefb5d48eb836ed4fdf906149d8947189",
+      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/en/default/2.json",
+      "sha256": "4f99d9bc29d6ee03d17d2f131de3bfd0189daa670a2b7b51ef8ba2cee708a186",
       "size": 6113
     },
     {
@@ -466,8 +466,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/electronics/electronic-information-science/2026/jp/default/2.json",
-      "sha256": "9229d48df6855a545481f6533e1a2e4aaa4093e561d1c63fbe4c02692a455eaa",
+      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/jp/default/2.json",
+      "sha256": "8dffe05a6c021dc70ed97699b791e62e23fd048df6df4f7bd257a57e22347bb9",
       "size": 6117
     },
     {
@@ -477,8 +477,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/electronics/telecom-engineering-management/2026/en/default/1.json",
-      "sha256": "50816fe65e0ddaa61ac0562df7b0f0679da44ccc0680140812ea47b3bb196c40",
+      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/en/default/1.json",
+      "sha256": "115b27dcaae0f5bb8b48f25b83b8e8de60a63ed64b81c7f78717cd02e6683b36",
       "size": 12292
     },
     {
@@ -488,8 +488,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/electronics/telecom-engineering-management/2026/jp/default/1.json",
-      "sha256": "91317d6b82f48294e109d1c5c72dbc7cb55682434854c380bb656d21d73cf6cd",
+      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/jp/default/1.json",
+      "sha256": "fc8e5d4a8970f3ea8dc2aa9c25d9f9b9d1f2d0145e61609577cfba1b8903d41b",
       "size": 13452
     },
     {
@@ -499,8 +499,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/electronics/telecom-engineering-management/2026/en/default/2.json",
-      "sha256": "c36538a09da2c80c8214787fb721aed0857c5e736181c50cc2574e0a03e81624",
+      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/en/default/2.json",
+      "sha256": "e86f7390181aa6f7a698399cc2169f0cc65a61556132360744f2c81d08ad3b6a",
       "size": 4051
     },
     {
@@ -510,8 +510,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/electronics/telecom-engineering-management/2026/jp/default/2.json",
-      "sha256": "b4492568995a8ca6cd5aa9ae3a04a49b7878b50ad2317f0325a06999846d6c20",
+      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/jp/default/2.json",
+      "sha256": "172ce42714b999fdf295ce857ab25265b0d5dd1133193b9fae337f3322a96eff",
       "size": 4055
     },
     {
@@ -521,8 +521,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/computer-science/2026/en/default/1.json",
-      "sha256": "805e5e27d676525b1b35b91ab4b901bf878617862bcc182e79a14a4b25c7f5e4",
+      "file": "releases/2026-12-18-r4/computing/computer-science/2026/en/default/1.json",
+      "sha256": "69da3ec2e16f20780b4c28f72e7b9a1ea56dad82c162b09956fb2328a03e9200",
       "size": 16955
     },
     {
@@ -532,8 +532,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/computer-science/2026/jp/default/1.json",
-      "sha256": "a066d44eb267eeecd7ba0cd28e96e441445519f6934b8391d52a44fd4b8b26f9",
+      "file": "releases/2026-12-18-r4/computing/computer-science/2026/jp/default/1.json",
+      "sha256": "edc2bceaecd67cc406ba45a3b32e7525822671a638412d7a88a9c8141724c916",
       "size": 17900
     },
     {
@@ -543,8 +543,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/computer-science/2026/en/default/2.json",
-      "sha256": "8b289e62ced29984ed1f002b46d2ce64d7bd0bdfcdb1a34621b8ade24c89c270",
+      "file": "releases/2026-12-18-r4/computing/computer-science/2026/en/default/2.json",
+      "sha256": "da76948dccbeb11541e6079feecb39cca8cf5f9888304db993063000db40534c",
       "size": 4473
     },
     {
@@ -554,8 +554,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/computer-science/2026/jp/default/2.json",
-      "sha256": "dc373a7f1ccccc0cbc2c94111c7bc97276c3fef8a66074107dbd07663fc689f7",
+      "file": "releases/2026-12-18-r4/computing/computer-science/2026/jp/default/2.json",
+      "sha256": "959dbb73bd0a918550c59df16fdc236744d95ecfbadba2c503c66b173b17e199",
       "size": 4459
     },
     {
@@ -565,8 +565,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/network-engineering/2026/en/default/1.json",
-      "sha256": "2e5d53ec91fb4a94f8de2c3b58c5f37967a4c4425c67735295604369bd7aa2b2",
+      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/en/default/1.json",
+      "sha256": "70eac0aec2d8c9d906a50145221d7ae1e5ae72045c0bc7294459ff40412829cf",
       "size": 10003
     },
     {
@@ -576,8 +576,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/network-engineering/2026/jp/default/1.json",
-      "sha256": "5f5b2e5b9ad33667e0c262da53bcf4c50366c7ca51e2c77948973c378ecb6fd5",
+      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/jp/default/1.json",
+      "sha256": "b40877bfdc04d39987c5d3f8ef1dba2303f613c71b0006300d93c7fb1d22613a",
       "size": 10557
     },
     {
@@ -587,8 +587,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/network-engineering/2026/en/default/2.json",
-      "sha256": "8cb5a468bddfd5e98bfc723310fef919c7d881f3e47b5d54186a484dea5891d2",
+      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/en/default/2.json",
+      "sha256": "ac7d5cab124c3dcdecff44ab4ff3988c523a4cfdead796b344b9689efc608fc3",
       "size": 8112
     },
     {
@@ -598,8 +598,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/network-engineering/2026/jp/default/2.json",
-      "sha256": "5f5b7802c2e56c3f88ad5528fb12adc2fd9022e2b7e727d1e69ea1a13f46d1a8",
+      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/jp/default/2.json",
+      "sha256": "7fd74923b10b8b3c98233365ea792bf98c985fa6eb33256990092c988db21063",
       "size": 8094
     },
     {
@@ -609,8 +609,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/digital-media-technology/2026/en/default/1.json",
-      "sha256": "2168ad8a3a42dd25980fed9bac00a603d140ce52e993bb09c88d5fee8448a3b8",
+      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/en/default/1.json",
+      "sha256": "0fe69bae8aef26acbca7ac13b92b387381c7a784da89c2c2fc732dc367593e50",
       "size": 7527
     },
     {
@@ -620,8 +620,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/computing/digital-media-technology/2026/jp/default/1.json",
-      "sha256": "1932b4e53e95019efba3c11d33ddd6cbb084947caf9ddb628fcc0672550352fb",
+      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/jp/default/1.json",
+      "sha256": "7274b7f7bfd1b037727800a3a1edf6d4c266abb183425b854c39c19f044f1d47",
       "size": 8472
     },
     {
@@ -631,8 +631,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/digital-media-technology/2026/en/default/2.json",
-      "sha256": "8194ca7b46215e43595c046fac64a761fc3f8042448d2db8473aebcf02be5ce9",
+      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/en/default/2.json",
+      "sha256": "0abb9870e3f8c98694beccd4a99907e461357bae3c18237c956ee01b63375e71",
       "size": 7086
     },
     {
@@ -642,8 +642,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/computing/digital-media-technology/2026/jp/default/2.json",
-      "sha256": "76abe7ce2895582d34ae6903ab232e4b1b96c790c5d719f23d6ccc58ba590281",
+      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/jp/default/2.json",
+      "sha256": "bd3309658b396394c284981cdc9486c4f9335b579fe7ee2134a8e34c7101f85d",
       "size": 7072
     },
     {
@@ -653,8 +653,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/design/industrial-design/2026/en/default/1.json",
-      "sha256": "b2ca6d1a1e611cf708515b835c817c760a272e1ef5073bca4d294c5a2cbd66ee",
+      "file": "releases/2026-12-18-r4/design/industrial-design/2026/en/default/1.json",
+      "sha256": "4fbddcaae5c5578b218e0b80274100f5eb4cb5d6e7225095d1dc7af1cdb83869",
       "size": 13712
     },
     {
@@ -664,8 +664,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/design/industrial-design/2026/jp/default/1.json",
-      "sha256": "35781a3eb38496d9fc8255e2f602b4315ca687e84b715052d1dbf477f9b47f4d",
+      "file": "releases/2026-12-18-r4/design/industrial-design/2026/jp/default/1.json",
+      "sha256": "4f3abdb8c6c84598345c576ec8f5c8d1ba261fad0e3e2f75c8beaed7a9b407cf",
       "size": 15044
     },
     {
@@ -675,8 +675,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/design/industrial-design/2026/en/default/2.json",
-      "sha256": "eae38c1ad111fe541e78205688318cca370d41739742bb549ea1d6f830b10722",
+      "file": "releases/2026-12-18-r4/design/industrial-design/2026/en/default/2.json",
+      "sha256": "e7502eb1e9459e88bf979b1e88b321aaa3afc3e79876dca21ee3795f336656b6",
       "size": 12807
     },
     {
@@ -686,8 +686,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/design/industrial-design/2026/jp/default/2.json",
-      "sha256": "5bb0abb3b326999792ac7b2f3892d8ac25c253a71db8c8d68c0c9dbf1cbf6822",
+      "file": "releases/2026-12-18-r4/design/industrial-design/2026/jp/default/2.json",
+      "sha256": "183eef2000f75bcae10475c7df9f5c825f6174e569a52c441b8e284f12564527",
       "size": 12409
     },
     {
@@ -697,8 +697,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/business/big-data-management/2026/en/default/1.json",
-      "sha256": "6f890d6aa60680cd52fd60df8e437291deaedbf476680720ac10891d6c9830af",
+      "file": "releases/2026-12-18-r4/business/big-data-management/2026/en/default/1.json",
+      "sha256": "b592099b75507466daf7b52481b0c959baa0910c0ee2d2e3ad146efdb3d6e79b",
       "size": 13720
     },
     {
@@ -708,8 +708,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/business/big-data-management/2026/jp/default/1.json",
-      "sha256": "716a25b84bc877702745b7bb5ed49806271fa0d51393e03c0620abbc3b7e4c15",
+      "file": "releases/2026-12-18-r4/business/big-data-management/2026/jp/default/1.json",
+      "sha256": "d7af0afd9fd6b8ab5e75891c162eb3f814f79ba78eb1db7866b1bcf9c5ab7f0d",
       "size": 15052
     },
     {
@@ -719,8 +719,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/business/big-data-management/2026/en/default/2.json",
-      "sha256": "5822e8dbfee90fc6608e00a5b40c9e54824f6e804bac71365190cb4720a92447",
+      "file": "releases/2026-12-18-r4/business/big-data-management/2026/en/default/2.json",
+      "sha256": "a25c8ef6705968e5190034de735e5ba03bbcad0d8e031561d19541206bdf6556",
       "size": 3279
     },
     {
@@ -730,8 +730,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/business/big-data-management/2026/jp/default/2.json",
-      "sha256": "2eb6158786de1a6faba86b989f31d10d36399d59c036188b6a2c4465ccb14a46",
+      "file": "releases/2026-12-18-r4/business/big-data-management/2026/jp/default/2.json",
+      "sha256": "6c0a767c2773aed3fe4c0f3e71da355984c247c1d348e91ce64c9f3536a005be",
       "size": 3265
     },
     {
@@ -741,8 +741,8 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/business/logistics-management/2026/en/default/1.json",
-      "sha256": "aa74e7803b36d1d0687f2475d3af784c65621463e6a01831531c5ecd72ebe639",
+      "file": "releases/2026-12-18-r4/business/logistics-management/2026/en/default/1.json",
+      "sha256": "250495e65d77e0753a46b99b25413a5c0003d99c0aedba71fc03314532b6e333",
       "size": 8912
     },
     {
@@ -752,8 +752,8 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r3/business/logistics-management/2026/jp/default/1.json",
-      "sha256": "7a89696c6aa31e21af561be6a5efccb65938edb444d4c01413427924a6234c30",
+      "file": "releases/2026-12-18-r4/business/logistics-management/2026/jp/default/1.json",
+      "sha256": "db20707c914d53a7df5c7aecafdea0d612e664d04fe8f4e72c79f2707736b2c9",
       "size": 10258
     },
     {
@@ -763,8 +763,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/business/logistics-management/2026/en/default/2.json",
-      "sha256": "e26a6b5c280945a6fb4b7b8a7e4f2e9f732dcf2a319a6265b497106e78746dc3",
+      "file": "releases/2026-12-18-r4/business/logistics-management/2026/en/default/2.json",
+      "sha256": "828bea763ecb1375dd2400ea0e626b9a6c41636dbd848f70f84d8a4be70fb3c7",
       "size": 6472
     },
     {
@@ -774,8 +774,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r3/business/logistics-management/2026/jp/default/2.json",
-      "sha256": "cac1ac365bc2149aac7a315e40de5657b8ab23fb724fefac29bfc840e8d8872b",
+      "file": "releases/2026-12-18-r4/business/logistics-management/2026/jp/default/2.json",
+      "sha256": "f3df082f46137af71d18f05b48d1a0a454b5377b07a6bca83f6d03dda3fb684f",
       "size": 6472
     }
   ]

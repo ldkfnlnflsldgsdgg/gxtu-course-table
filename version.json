@@ -1,7 +1,7 @@
 {
-  "version": "3.6.0",
-  "build": 62,
-  "notes": "本次更新：\n新增学院、专业、年级、语种（英语/日语）选择，首次进入引导选择；机械工程支持1/2班，其他专业默认一个班。\n课表页左上角只切换上学期/下学期。\n内置2026级5个学院9个专业、英语/日语共40套课表。\n在线课表改为按组合下载，支持多版本本地保存、切换、删除和回退；下载或校验失败时继续使用当前课表。\n课表更新地址固定到 GitHub 仓库，以后更新课表不用重新安装 APK。",
-  "apk": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/download/v3.6.0/course-table.apk",
-  "page": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/tag/v3.6.0"
+  "version": "3.6.1",
+  "build": 63,
+  "notes": "本次更新：\n更新“关于”页说明：明确本应用基于 chengxixian/course-table 修改，保留原项目与本修改版的 GPL-3.0 许可和署名；补充原项目作者与本修改版维护者信息。\n把关于页的隐私说明改为当前版本的实际行为：不登录教务系统、不采集学号密码、不上传课表或选择历史。\n课表数据与更新地址不变。",
+  "apk": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/download/v3.6.1/course-table.apk",
+  "page": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/tag/v3.6.1"
 }

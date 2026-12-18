@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = null;
+  final manifestRevision =
+      (jsonDecode(File('timetable/manifest.json').readAsStringSync()) as Map)['revision']
+          as String;
 
   Future<_ReleaseServer> startReleaseServer() async {
     final manifestText = File('timetable/manifest.json').readAsStringSync();
@@ -43,7 +47,7 @@ void main() {
       'http://127.0.0.1:${server.port}/manifest.json',
     );
     final result = await TimetableReleaseService.fetchManifest([manifestUri]);
-    expect(result.manifest.revision, '2026-12-18-r2');
+    expect(result.manifest.revision, manifestRevision);
     expect(result.manifest.entries, hasLength(40));
     expect(result.manifest.catalog.colleges, hasLength(5));
 
@@ -91,7 +95,7 @@ void main() {
       await controller.refreshPresetTimetable();
       expect(controller.error, isNull);
       expect(controller.usingRemoteTimetable, isTrue);
-      expect(controller.remoteTimetableRevision, '2026-12-18-r2');
+      expect(controller.remoteTimetableRevision, manifestRevision);
       expect(controller.currentRemoteVersions, hasLength(1));
       expect(controller.schedule!.courses, hasLength(16));
 
@@ -105,7 +109,7 @@ void main() {
       expect(controller.usingRemoteTimetable, isFalse);
       expect(controller.currentRemoteVersions, hasLength(1));
 
-      await controller.activateTimetableVersion('2026-12-18-r2');
+      await controller.activateTimetableVersion(manifestRevision);
       expect(controller.usingRemoteTimetable, isTrue);
       expect(controller.currentSelectionPinned, isFalse);
       controller.dispose();
