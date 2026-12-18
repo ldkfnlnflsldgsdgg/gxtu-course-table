@@ -503,7 +503,7 @@ class SettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _AboutRow(label: '版本', value: '${AppMeta.version} · Flutter'),
+              _AboutRow(label: '版本', value: '${AppMeta.displayVersion} · ${AppMeta.version}'),
               _AboutRow(label: '数据', value: '信息门户 / 教务管理系统'),
               const SizedBox(height: 9),
               Text(

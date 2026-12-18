@@ -78,7 +78,7 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Center(child: Text(AppMeta.name, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: scheme.onSurface))),
             const SizedBox(height: 4),
-            Center(child: Text('版本 ${AppMeta.version} · Flutter', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant))),
+            Center(child: Text('${AppMeta.displayVersion} · 版本 ${AppMeta.version} · Flutter', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant))),
             const SizedBox(height: 4),
             Center(
               child: Text(

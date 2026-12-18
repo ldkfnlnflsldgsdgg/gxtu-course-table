@@ -8,8 +8,9 @@ class AppMeta {
   /// user had installed: a 3.1.5 build still said 3.1.4 and kept offering
   /// itself as an update forever. [applyPackageInfo] fills them in during
   /// bootstrap; the fallbacks only cover a package_info failure.
-  static String version = '3.6.1';
-  static int build = 63;
+  static String version = '1.0.0';
+  static int build = 64;
+  static const displayVersion = '正式版 V1.0';
 
   static void applyPackageInfo({
     required String version,

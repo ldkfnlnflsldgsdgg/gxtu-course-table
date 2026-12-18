@@ -1,7 +1,7 @@
 {
-  "version": "3.6.1",
-  "build": 63,
-  "notes": "本次更新：\n更新“关于”页说明：明确本应用基于 chengxixian/course-table 修改，保留原项目与本修改版的 GPL-3.0 许可和署名；补充原项目作者与本修改版维护者信息。\n把关于页的隐私说明改为当前版本的实际行为：不登录教务系统、不采集学号密码、不上传课表或选择历史。\n课表数据与更新地址不变。",
-  "apk": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/download/v3.6.1/course-table.apk",
-  "page": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/tag/v3.6.1"
+  "version": "1.0.0",
+  "build": 64,
+  "notes": "正式版 V1.0（版本号 1.0.0，versionCode 64）\n\n- 本版本为此前 3.6.1 的正式版命名：版本号正式改为 1.0.0 / 正式版 V1.0。\n- 关于页已署名：本应用基于 chengxixian/course-table 修改，保留原项目 GPL-3.0 许可与原始版权声明。\n- 课表数据为真实课表 revision 2026-12-18-r4；虚拟测试 revision 2026-12-18-r3 仍保留在历史版本中。\n- 课表更新地址固定，后续更新课表不需要重新安装 APK。",
+  "apk": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/download/v1.0.0/course-table.apk",
+  "page": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/tag/v1.0.0"
 }
