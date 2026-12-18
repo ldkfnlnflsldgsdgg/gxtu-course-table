@@ -15,8 +15,8 @@
 ## 当前状态
 
 - 应用版本：**正式版 V1.0**（版本号 1.0.0，versionCode 64），包名 `com.hsu.hsu_schedule`。
-- 首次进入按 **学院 → 专业 → 年级 → 语种 →（机械工程）班级** 选择；进入课表页后左上角只切换上学期 / 下学期。
-- 内置 2026 级 **5 个学院、9 个专业、英语/日语共 40 套课表**；除机械工程外，其他专业只有一个班。
+- 首次进入按 **学院 → 专业 → 年级 → 语种 → 班级** 选择（只有一个班的专业不显示班级）；进入课表页后左上角只切换上学期 / 下学期。
+- 内置 2026 级 **5 个学院、9 个专业、英语/日语共 56 套课表**；机械工程按行政班分 1/2 班；计算机科学与技术、网络工程、数字媒体技术、工业设计按《军事理论》两个教学班分 1/2 班；其余专业一个班。
 - 在线更新采用 `manifest.json`（schemaVersion 2）+ 按组合的版本文件；客户端只下载当前选择。
 - 支持保留多个已下载版本、切换版本、删除旧版本、回退到内置课表；下载或校验失败时保留当前课表。
 - 课表更新地址固定在本仓库，新增课表版本不需要重新安装 APK；App 自身的版本更新仍通过 GitHub Releases。
@@ -35,6 +35,8 @@
 
 学院名称以学校官网 [教学机构页面](https://www.gxtu.edu.cn/jxjg/list.htm) 为准。2027 级数据暂未提供。
 
+《军事理论》教学班 `2610122`（刘俊杰）对应 1 班，`2610123`（石寒冬）对应 2 班，覆盖计算机科学与技术、网络工程、数字媒体技术、工业设计四个专业；这些专业的其他课程两班共用。2026 级上学期第 14–15 周周一至周日第 1–8 节统一为《军事技能》，第 9–10 节保持不变。
+
 ## 固定发布地址
 
 ```text
@@ -46,7 +48,7 @@ https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/timetable/m
 App 已内置上述地址。以后更新课表时，只需运行生成脚本并推送 `timetable/`：
 
 ```bash
-python tools/build_timetable_release.py --revision 2026-12-19-r1
+python tools/build_timetable_release.py --revision 2026-12-18-r5
 git add timetable assets/preloaded_schedules.json
 git commit -m "Update timetable"
 git push

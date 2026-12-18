@@ -11,7 +11,7 @@ import 'package:hsu_schedule/timetable_catalog.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('bundled catalog covers 5 colleges, 9 majors and 40 schedules', () {
+  test('bundled catalog covers 5 colleges, 9 majors and 56 schedules', () {
     final text = File('assets/preloaded_schedules.json').readAsStringSync();
     final data = jsonDecode(text) as Map<String, dynamic>;
     final catalog = TimetableCatalog.fromJson(
@@ -26,7 +26,7 @@ void main() {
         )
         .toList();
 
-    expect(schedules, hasLength(40));
+    expect(schedules, hasLength(56));
     expect(catalog.colleges, hasLength(5));
     final majors = catalog.colleges
         .expand((college) => college.majors)
@@ -37,9 +37,18 @@ void main() {
     final mechanical = catalog.major('mech', 'mechanical-engineering')!;
     expect(mechanical.classes.map((e) => e.id), ['1', '2']);
     expect(mechanical.languages.map((e) => e.id), ['en', 'jp']);
+    const multiClassMajors = {
+      'mechanical-engineering',
+      'computer-science',
+      'network-engineering',
+      'digital-media-technology',
+      'industrial-design',
+    };
     for (final major in majors) {
       expect(major.languages.map((e) => e.id), containsAll(['en', 'jp']));
-      if (major.id != 'mechanical-engineering') {
+      if (multiClassMajors.contains(major.id)) {
+        expect(major.classes.map((e) => e.id), ['1', '2']);
+      } else {
         expect(major.classes, hasLength(1));
       }
     }
@@ -65,6 +74,79 @@ void main() {
     expect(jpSchedule.courses.map((c) => c.name), isNot(contains('大学英语1')));
   });
 
+  test('all term-1 schedules have full military training in weeks 14-15', () {
+    final text = File('assets/preloaded_schedules.json').readAsStringSync();
+    final data = jsonDecode(text) as Map<String, dynamic>;
+    final entries = (data['schedules'] as List).cast<Map<String, dynamic>>();
+    const blocks = ['1-2', '3-4', '5-6', '7-8'];
+    const splitMajors = {
+      'computer-science',
+      'network-engineering',
+      'digital-media-technology',
+      'industrial-design',
+    };
+
+    for (final entry in entries) {
+      final variant = entry['variant'] as Map<String, dynamic>;
+      final kb = ((entry['rawSchedule'] as Map)['kbList'] as List)
+          .cast<Map<String, dynamic>>();
+      final label =
+          '${variant['majorId']}/${variant['classId']}/'
+          '${variant['language']}/${variant['term']}';
+
+      final theoryTeachers = kb
+          .where((item) => item['kcmc'] == '军事理论')
+          .map((item) => item['xm'])
+          .toSet();
+      if (variant['term'] != 1) {
+        expect(theoryTeachers, isEmpty, reason: label);
+        continue;
+      }
+
+      expect(
+        kb.any((item) => item['kcmc'] == '军事技能'),
+        isTrue,
+        reason: '$label missing 军事技能',
+      );
+      expect(theoryTeachers, hasLength(1), reason: '$label 军事理论 teachers');
+      if (splitMajors.contains(variant['majorId'])) {
+        expect(
+          theoryTeachers,
+          {variant['classId'] == '1' ? '刘俊杰' : '石寒冬'},
+          reason: label,
+        );
+      }
+
+      final military = kb
+          .where(
+            (item) =>
+                item['kcmc'] == '军事技能' && item['zcd'] == '14-15',
+          )
+          .toList();
+      expect(military, hasLength(28), reason: '$label military grid');
+      expect(
+        military.map((item) => '${item['xqj']}-${item['jc']}').toSet(),
+        {
+          for (var day = 1; day <= 7; day++)
+            for (final block in blocks) '$day-$block',
+        },
+        reason: '$label military grid shape',
+      );
+      for (final item in kb) {
+        if (item['kcmc'] == '军事技能' && item['zcd'] == '14-15') continue;
+        final firstPeriod = int.parse(
+          (item['jc'] as String).split('-').first,
+        );
+        expect(
+          firstPeriod <= 8 &&
+              _weeksOverlap(item['zcd'] as String, 14, 15),
+          isFalse,
+          reason: '$label has ${item['kcmc']} in weeks 14-15 periods 1-8',
+        );
+      }
+    }
+  });
+
   test(
     'controller asks for a profile, then switches term and language',
     () async {
@@ -86,13 +168,13 @@ void main() {
       expect(controller.needsTimetableSelection, isFalse);
       expect(controller.selection!.term, 1);
       expect(controller.schedule!.semester.term, 1);
-      expect(controller.schedule!.courses, hasLength(16));
+      expect(controller.schedule!.courses, hasLength(15));
       expect(controller.schedule!.courses.map((c) => c.name), contains('大学英语1'));
 
       await controller.switchTerm(2);
       expect(controller.selection!.term, 2);
       expect(controller.schedule!.semester.term, 2);
-      expect(controller.schedule!.courses, hasLength(13));
+      expect(controller.schedule!.courses, hasLength(12));
 
       await controller.selectTimetableProfile(
         collegeId: 'mech',
@@ -110,4 +192,13 @@ void main() {
     },
     timeout: const Timeout(Duration(seconds: 45)),
   );
+}
+
+bool _weeksOverlap(String zcd, int start, int end) {
+  final parts = zcd
+      .split('-')
+      .where((part) => part.isNotEmpty)
+      .map(int.parse)
+      .toList();
+  return parts.first <= end && parts.last >= start;
 }

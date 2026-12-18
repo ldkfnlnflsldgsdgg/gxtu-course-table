@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +48,7 @@ void main() {
     );
     final result = await TimetableReleaseService.fetchManifest([manifestUri]);
     expect(result.manifest.revision, manifestRevision);
-    expect(result.manifest.entries, hasLength(40));
+    expect(result.manifest.entries, hasLength(56));
     expect(result.manifest.catalog.colleges, hasLength(5));
 
     const variant = TimetableVariant(
@@ -90,14 +90,14 @@ void main() {
       );
       expect(controller.usingPresetSemesters, isTrue);
       expect(controller.usingRemoteTimetable, isFalse);
-      expect(controller.schedule!.courses, hasLength(16));
+      expect(controller.schedule!.courses, hasLength(15));
 
       await controller.refreshPresetTimetable();
       expect(controller.error, isNull);
       expect(controller.usingRemoteTimetable, isTrue);
       expect(controller.remoteTimetableRevision, manifestRevision);
       expect(controller.currentRemoteVersions, hasLength(1));
-      expect(controller.schedule!.courses, hasLength(16));
+      expect(controller.schedule!.courses, hasLength(15));
 
       await controller.restoreBundledTimetable();
       expect(controller.usingRemoteTimetable, isFalse);

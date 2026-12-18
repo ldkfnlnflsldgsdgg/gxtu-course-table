@@ -83,19 +83,28 @@ CATALOG = OrderedDict(
                         "id": "computer-science",
                         "name": "计算机科学与技术",
                         "exportNames": ["计算机科学与技术"],
-                        "classes": [{"id": "default", "name": "默认"}],
+                        "classes": [
+                            {"id": "1", "name": "1班"},
+                            {"id": "2", "name": "2班"},
+                        ],
                     },
                     {
                         "id": "network-engineering",
                         "name": "网络工程",
                         "exportNames": ["网络工程"],
-                        "classes": [{"id": "default", "name": "默认"}],
+                        "classes": [
+                            {"id": "1", "name": "1班"},
+                            {"id": "2", "name": "2班"},
+                        ],
                     },
                     {
                         "id": "digital-media-technology",
                         "name": "数字媒体技术",
                         "exportNames": ["数字媒体技术"],
-                        "classes": [{"id": "default", "name": "默认"}],
+                        "classes": [
+                            {"id": "1", "name": "1班"},
+                            {"id": "2", "name": "2班"},
+                        ],
                     },
                 ],
             },
@@ -110,7 +119,10 @@ CATALOG = OrderedDict(
                         "id": "industrial-design",
                         "name": "工业设计",
                         "exportNames": ["工业设计"],
-                        "classes": [{"id": "default", "name": "默认"}],
+                        "classes": [
+                            {"id": "1", "name": "1班"},
+                            {"id": "2", "name": "2班"},
+                        ],
                     }
                 ],
             },
@@ -165,6 +177,40 @@ SOURCE_FILES = {
     ("digital-media-technology", 2): "下载 (19).xls",
     ("industrial-design", 1): "下载 (21).xls",
     ("industrial-design", 2): "下载 (20).xls",
+}
+
+# 官网 2026 招生计划只有机械工程 60 人（2 个行政班），其余专业 30 人。
+# 教务导出中这些专业的课程大多只有一个课程序号，由两个班共用；
+# 只有《军事理论》在计算机学院三个专业与工业设计之间分成两个教学班：
+# 2610122（刘俊杰）/ 2610123（石寒冬）。沿用机械工程的分班依据，
+# 同一课程有多个课程序号时“号小 = 1班”，因此这四个专业也提供 1/2 班选择。
+MULTI_CLASS_MAJORS = {
+    "computer-science",
+    "network-engineering",
+    "digital-media-technology",
+    "industrial-design",
+}
+
+# 部分专业导出缺少《军事理论》/《军事技能》，但同一教学班覆盖了这些专业。
+# 按教务导出的已选人数（总计与 2026 级人数吻合）和主办专业补齐，避免漏课。
+MILITARY_INHERITANCE = {
+    "telecom-engineering-management": {
+        "军事理论": "electronic-information-science",
+        "军事技能": "electronic-information-science",
+    },
+    "logistics-management": {
+        "军事理论": "big-data-management",
+        "军事技能": "big-data-management",
+    },
+    "network-engineering": {
+        "军事理论": "computer-science",
+        "军事技能": "computer-science",
+    },
+    "digital-media-technology": {
+        "军事理论": "computer-science",
+        "军事技能": "computer-science",
+    },
+    "industrial-design": {"军事理论": "computer-science"},
 }
 
 PERIODS = [
@@ -255,6 +301,45 @@ def selected_other(records, language: str, jp_rows):
     return [r for r in records if "大学英语" not in r.get("课程名称", "")] + list(jp)
 
 
+def selected_general(records, term: int, major_id: str, class_id: str, language: str, jp_rows):
+    selected = selected_other(records, language, jp_rows)
+    if major_id in MULTI_CLASS_MAJORS and term == 1 and class_id in {"1", "2"}:
+        section_ids = sorted(
+            {
+                r["课程序号"]
+                for r in records
+                if r.get("课程名称") == "军事理论" and r.get("课程序号")
+            }
+        )
+        if len(section_ids) > 1:
+            keep = section_ids[0] if class_id == "1" else section_ids[-1]
+            selected = [
+                r
+                for r in selected
+                if r.get("课程名称") != "军事理论" or r.get("课程序号") == keep
+            ]
+    return selected
+
+
+def augment_military_records(
+    major_id: str,
+    records,
+    records_by_major: dict,
+    term: int,
+):
+    if term != 1:
+        return records
+    additions = []
+    for course_name, source_major in MILITARY_INHERITANCE.get(major_id, {}).items():
+        if any(r.get("课程名称") == course_name for r in records):
+            continue
+        source = records_by_major.get(source_major, [])
+        additions.extend(
+            dict(r) for r in source if r.get("课程名称") == course_name
+        )
+    return list(records) + additions if additions else records
+
+
 def span_of(jc: str):
     parts = [int(p) for p in jc.split("-") if p]
     return parts[0], parts[-1] - parts[0] + 1
@@ -312,6 +397,16 @@ def make_raw(
         )
 
     if add_military_training:
+        military_skill = next(
+            (item for item in kb if item["kcmc"] == "军事技能"),
+            {
+                "kch_id": "MILITARY_TRAINING",
+                "kch": "MILITARY_TRAINING",
+                "jxbmc": "MILITARY_TRAINING",
+                "xm": "",
+                "xf": "2",
+            },
+        )
         adjusted = []
         for item in kb:
             start_node, step = span_of(item["jc"])
@@ -327,16 +422,16 @@ def make_raw(
             for jc in ("1-2", "3-4", "5-6", "7-8"):
                 adjusted.append(
                     {
-                        "kch_id": "JX1415",
-                        "kch": "MILITARY_TRAINING",
-                        "kcmc": "军训",
-                        "jxbmc": "JX1415",
-                        "xm": "黎香",
+                        "kch_id": military_skill["kch_id"],
+                        "kch": military_skill["kch"],
+                        "kcmc": "军事技能",
+                        "jxbmc": military_skill["jxbmc"],
+                        "xm": military_skill["xm"],
                         "cdmc": "",
                         "xqj": str(day),
                         "jc": jc,
                         "zcd": "14-15",
-                        "xf": "2",
+                        "xf": military_skill["xf"],
                         "kcxz": "",
                         "kcbj": "",
                         "kclb": "",
@@ -432,7 +527,7 @@ def main():
     )
     parser.add_argument(
         "--notes",
-        default="2026级9个专业；机械工程分1/2班；其他专业日语使用校级大学日语课程；下学期按当前教务导出使用。",
+        default="2026级上学期第14-15周第1-8节统一为军事技能；机械工程及计算机相关专业按教学班分1/2班；其他专业一个班；日语使用校级大学日语课程。",
     )
     args = parser.parse_args()
     if not args.revision or "/" in args.revision or "\\" in args.revision:
@@ -443,6 +538,11 @@ def main():
 
     exports_by_major_term = {}
     mechanical = {}
+    all_major_ids = [
+        major["id"]
+        for college in CATALOG.values()
+        for major in college["majors"]
+    ]
     for term in (1, 2):
         for college in CATALOG.values():
             for major in college["majors"]:
@@ -451,6 +551,21 @@ def main():
                 exports_by_major_term[(major["id"], term)] = records
                 if major["id"] == "mechanical-engineering":
                     mechanical[term] = records
+        if term == 1:
+            records_by_major = {
+                major_id: exports_by_major_term[(major_id, term)]
+                for major_id in all_major_ids
+            }
+            for major_id in all_major_ids:
+                exports_by_major_term[(major_id, term)] = augment_military_records(
+                    major_id,
+                    records_by_major[major_id],
+                    records_by_major,
+                    term,
+                )
+            mechanical[term] = exports_by_major_term[
+                ("mechanical-engineering", term)
+            ]
 
     schedules = []
     for college_id, college in CATALOG.items():
@@ -466,7 +581,14 @@ def main():
                                 records, term, class_opt["id"], language
                             )
                         else:
-                            selected = selected_other(records, language, jp_rows)
+                            selected = selected_general(
+                                records,
+                                term,
+                                major["id"],
+                                class_opt["id"],
+                                language,
+                                jp_rows,
+                            )
                         variant = {
                             "collegeId": college_id,
                             "majorId": major["id"],
@@ -482,9 +604,7 @@ def main():
                                 variant,
                                 college["name"],
                                 major["name"],
-                                add_military_training=(
-                                    major["id"] == "mechanical-engineering"
-                                ),
+                                add_military_training=(term == 1),
                                 scraped_at=scraped_at,
                             )
                         )
@@ -587,6 +707,9 @@ def main():
             "下载 (7).xls 与下载 (9).xls 内容相同，均为机械工程下学期，仅保留一份。",
             "下载 (1).xls 与下载 (8).xls 均为机械工程上学期；实际采用下载 (8).xls。",
             "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。",
+            "部分专业导出缺少《军事理论》/《军事技能》；按教学班覆盖专业和已选人数补齐，同一教学班使用原课程序号。",
+            "《军事理论》两个教学班 2610122（刘俊杰）/ 2610123（石寒冬）覆盖计算机科学与技术、网络工程、数字媒体技术、工业设计；按课程序号小=1班拆分。",
+            "2026级上学期第14-15周周一至周日第1-8节统一为《军事技能》；原第14-15周第1-8节课程移除或裁剪到其他周，第9-10节保持不变。",
         ],
     }
     for (major_id, term), source in SOURCE_FILES.items():

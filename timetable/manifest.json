@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "revision": "2026-12-18-r4",
-  "publishedAt": "2026-12-18T21:50:00+08:00",
-  "notes": "恢复真实课表；v3.6.1 关于页署名更新。2026级9个专业，机械工程1/2班，其他专业默认一个班，英语/日语，下学期按当前教务导出使用。",
+  "revision": "2026-12-18-r5",
+  "publishedAt": "2026-12-18T22:47:16+08:00",
+  "notes": "2026级上学期第14-15周周一至周日第1-8节统一为军事技能；计算机科学与技术、网络工程、数字媒体技术、工业设计按军事理论两个教学班分1/2班；补齐缺失的军事理论/军事技能；其他专业保持一个班。",
   "catalog": {
     "schemaVersion": 2,
     "school": {
@@ -157,8 +157,12 @@
             ],
             "classes": [
               {
-                "id": "default",
-                "name": "默认"
+                "id": "1",
+                "name": "1班"
+              },
+              {
+                "id": "2",
+                "name": "2班"
               }
             ],
             "grades": [
@@ -187,8 +191,12 @@
             ],
             "classes": [
               {
-                "id": "default",
-                "name": "默认"
+                "id": "1",
+                "name": "1班"
+              },
+              {
+                "id": "2",
+                "name": "2班"
               }
             ],
             "grades": [
@@ -217,8 +225,12 @@
             ],
             "classes": [
               {
-                "id": "default",
-                "name": "默认"
+                "id": "1",
+                "name": "1班"
+              },
+              {
+                "id": "2",
+                "name": "2班"
               }
             ],
             "grades": [
@@ -254,8 +266,12 @@
             ],
             "classes": [
               {
-                "id": "default",
-                "name": "默认"
+                "id": "1",
+                "name": "1班"
+              },
+              {
+                "id": "2",
+                "name": "2班"
               }
             ],
             "grades": [
@@ -345,8 +361,8 @@
       "language": "en",
       "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/1/1.json",
-      "sha256": "a4a19b56f43ab6908756b0c44760193ca7fd96b7ab39b98160f126bf585e2cb0",
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/en/1/1.json",
+      "sha256": "2102e029ff79af0da1c6bca8d60bc1a214a0d81b55577ad97125b008c93b6162",
       "size": 23086
     },
     {
@@ -356,8 +372,8 @@
       "language": "jp",
       "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/1/1.json",
-      "sha256": "8b13a3a5f018a5c0c94f0ff8ceb58f0b610896510e4dc2e8bce753ddd0a8229e",
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/jp/1/1.json",
+      "sha256": "aa262b5c07df55573a23cbf681ae1c122c68e1a4606aeeef0baf41cbddcadb67",
       "size": 24432
     },
     {
@@ -367,9 +383,9 @@
       "language": "en",
       "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/1/2.json",
-      "sha256": "9ced3b851612ada9ba1f3d0255f4f5277e866f10ad3c4fc308193f10819c18dc",
-      "size": 24246
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/en/1/2.json",
+      "sha256": "1eda12dc0c0b43c65abd9d7c985aaaddba34601f27ed0ee2da308f474969e6bc",
+      "size": 17640
     },
     {
       "collegeId": "mech",
@@ -378,9 +394,9 @@
       "language": "jp",
       "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/1/2.json",
-      "sha256": "d80ddbc90457d55d50dca3da225825117c9b1bce74bef73b2835d1db532db471",
-      "size": 23862
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/jp/1/2.json",
+      "sha256": "7d6429d62fe38f85db4103f89f18577280de80f8906810184ff047ed066ab6fb",
+      "size": 17256
     },
     {
       "collegeId": "mech",
@@ -389,8 +405,8 @@
       "language": "en",
       "classId": "2",
       "term": 1,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/2/1.json",
-      "sha256": "b8ba13b97f37c9ce65aa540cf32697b372fe6d99a056cd771687be7395d08062",
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/en/2/1.json",
+      "sha256": "481cd5ab2bb1e274b5b5ea31b3a6a71b658b90bfc6be7f9b917da40f6274385d",
       "size": 22717
     },
     {
@@ -400,8 +416,8 @@
       "language": "jp",
       "classId": "2",
       "term": 1,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/2/1.json",
-      "sha256": "af4fe9ca8b434cbb5b7d826c5e76f27c4f08601264f5e30273ed9368017d5e1e",
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/jp/2/1.json",
+      "sha256": "06200e5aa05ecc7bce17fa4fbe159f375f9f253b7b24e3695c70d9201fbde0e3",
       "size": 24049
     },
     {
@@ -411,9 +427,9 @@
       "language": "en",
       "classId": "2",
       "term": 2,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/en/2/2.json",
-      "sha256": "0c8423d270c87f264542a19827742830925587cc2072478275cc5f505baa7fd8",
-      "size": 28276
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/en/2/2.json",
+      "sha256": "56a664335fa8e09571f8fdd4db83639886e554ea99a4febe873518d2011ff6ad",
+      "size": 17510
     },
     {
       "collegeId": "mech",
@@ -422,9 +438,9 @@
       "language": "jp",
       "classId": "2",
       "term": 2,
-      "file": "releases/2026-12-18-r4/mech/mechanical-engineering/2026/jp/2/2.json",
-      "sha256": "2e9bd3e7f028a7082e8b84c863ccd3243a326c1a45c4f1e88ea1785e14d6c3f7",
-      "size": 27876
+      "file": "releases/2026-12-18-r5/mech/mechanical-engineering/2026/jp/2/2.json",
+      "sha256": "6865717337344dcd56fa9f94acb26c0c8ff5f1ae99ec323219ed9822d13c758b",
+      "size": 17110
     },
     {
       "collegeId": "electronics",
@@ -433,9 +449,9 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/en/default/1.json",
-      "sha256": "8af64f9bf0ffde6b346e8b87da95bf3d4dbe6b9d320ccab481bac73e692c0364",
-      "size": 16506
+      "file": "releases/2026-12-18-r5/electronics/electronic-information-science/2026/en/default/1.json",
+      "sha256": "11b6a290341a334d7c77cba3bfb6cd7a1080d58a877198d3c26ec6c593332dc4",
+      "size": 21823
     },
     {
       "collegeId": "electronics",
@@ -444,9 +460,9 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/jp/default/1.json",
-      "sha256": "9274f4c352333dfe8388205921e5d21698b46f63e78be3024f521554486e03ae",
-      "size": 17666
+      "file": "releases/2026-12-18-r5/electronics/electronic-information-science/2026/jp/default/1.json",
+      "sha256": "afd9d08544d21940c9a9258468735b3527644864cc6f1399f8ff0285f7cecbce",
+      "size": 22983
     },
     {
       "collegeId": "electronics",
@@ -455,8 +471,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/en/default/2.json",
-      "sha256": "4f99d9bc29d6ee03d17d2f131de3bfd0189daa670a2b7b51ef8ba2cee708a186",
+      "file": "releases/2026-12-18-r5/electronics/electronic-information-science/2026/en/default/2.json",
+      "sha256": "5b1fb2b9b8aad2b72e2ed52884a67a88bc16659fb0092eddf1f559fd0c74c7eb",
       "size": 6113
     },
     {
@@ -466,8 +482,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/electronics/electronic-information-science/2026/jp/default/2.json",
-      "sha256": "8dffe05a6c021dc70ed97699b791e62e23fd048df6df4f7bd257a57e22347bb9",
+      "file": "releases/2026-12-18-r5/electronics/electronic-information-science/2026/jp/default/2.json",
+      "sha256": "652d25b08c8062cb660cf69068d24eab28961f3c672a7cc7a907fd3f7a53f5f9",
       "size": 6117
     },
     {
@@ -477,9 +493,9 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/en/default/1.json",
-      "sha256": "115b27dcaae0f5bb8b48f25b83b8e8de60a63ed64b81c7f78717cd02e6683b36",
-      "size": 12292
+      "file": "releases/2026-12-18-r5/electronics/telecom-engineering-management/2026/en/default/1.json",
+      "sha256": "1a4b078ea0d88ac497bc558f4d814801097d767d6e6cb97cf8a8769dbe45cc18",
+      "size": 21404
     },
     {
       "collegeId": "electronics",
@@ -488,9 +504,9 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/jp/default/1.json",
-      "sha256": "fc8e5d4a8970f3ea8dc2aa9c25d9f9b9d1f2d0145e61609577cfba1b8903d41b",
-      "size": 13452
+      "file": "releases/2026-12-18-r5/electronics/telecom-engineering-management/2026/jp/default/1.json",
+      "sha256": "f6526f166660d8817393e8b38322f17b4fabe240ab098e4c8694bc8792a40a87",
+      "size": 22564
     },
     {
       "collegeId": "electronics",
@@ -499,8 +515,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/en/default/2.json",
-      "sha256": "e86f7390181aa6f7a698399cc2169f0cc65a61556132360744f2c81d08ad3b6a",
+      "file": "releases/2026-12-18-r5/electronics/telecom-engineering-management/2026/en/default/2.json",
+      "sha256": "b1d08d494ede3113d4d5f6f3e169355dd3670a6139fa8f5baf36990ebde089f8",
       "size": 4051
     },
     {
@@ -510,8 +526,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/electronics/telecom-engineering-management/2026/jp/default/2.json",
-      "sha256": "172ce42714b999fdf295ce857ab25265b0d5dd1133193b9fae337f3322a96eff",
+      "file": "releases/2026-12-18-r5/electronics/telecom-engineering-management/2026/jp/default/2.json",
+      "sha256": "d82f8519cb71938bdc5f5c2ee22bdfcab2e2c763ce08e33f72782ae6d73db77a",
       "size": 4055
     },
     {
@@ -519,176 +535,352 @@
       "majorId": "computer-science",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/computer-science/2026/en/default/1.json",
-      "sha256": "69da3ec2e16f20780b4c28f72e7b9a1ea56dad82c162b09956fb2328a03e9200",
-      "size": 16955
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/en/1/1.json",
+      "sha256": "9f9596c09eeae6dec765a025c86b957088f20e272b1aee000d13077ab2e5c780",
+      "size": 18768
     },
     {
       "collegeId": "computing",
       "majorId": "computer-science",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/computer-science/2026/jp/default/1.json",
-      "sha256": "edc2bceaecd67cc406ba45a3b32e7525822671a638412d7a88a9c8141724c916",
-      "size": 17900
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/jp/1/1.json",
+      "sha256": "1a19adbf25bd18af700a85719f15db97af93d826f2aae15b22cc700de46572bd",
+      "size": 19713
     },
     {
       "collegeId": "computing",
       "majorId": "computer-science",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/computer-science/2026/en/default/2.json",
-      "sha256": "da76948dccbeb11541e6079feecb39cca8cf5f9888304db993063000db40534c",
-      "size": 4473
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/en/1/2.json",
+      "sha256": "ce181d758f9a2f850c0c0fdfa68fa71519099607855ecdbcd8dc699f70641933",
+      "size": 4467
     },
     {
       "collegeId": "computing",
       "majorId": "computer-science",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/computer-science/2026/jp/default/2.json",
-      "sha256": "959dbb73bd0a918550c59df16fdc236744d95ecfbadba2c503c66b173b17e199",
-      "size": 4459
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/jp/1/2.json",
+      "sha256": "e1028f27b850b4e278b02d8afd2b88383f31f4c02c8b9ffd650890328a9cb22d",
+      "size": 4453
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "computer-science",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/en/2/1.json",
+      "sha256": "952cc8de14ce83c3ff0c0f354c01d8ce64a01b0982896c163b42c9c58569a9f4",
+      "size": 18768
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "computer-science",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/jp/2/1.json",
+      "sha256": "4d0e82bbd7f43b5da3c1e28b4efacd06ab9bee8381f6bd6ea2bf0cdf9c22634f",
+      "size": 19713
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "computer-science",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/en/2/2.json",
+      "sha256": "740cee22e618b7827c4a7a8e7350bce6bea2ea514e5a35d565790df96426a593",
+      "size": 4467
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "computer-science",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/computer-science/2026/jp/2/2.json",
+      "sha256": "8285f600f45c99f6e8b5e45075649d130e40605b582a083ade6fd0e796257a56",
+      "size": 4453
     },
     {
       "collegeId": "computing",
       "majorId": "network-engineering",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/en/default/1.json",
-      "sha256": "70eac0aec2d8c9d906a50145221d7ae1e5ae72045c0bc7294459ff40412829cf",
-      "size": 10003
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/en/1/1.json",
+      "sha256": "d0e1f0984c0e723d0de8859a9ab3869da4ecfe9a6464f29ab90e04a0eaa33647",
+      "size": 19019
     },
     {
       "collegeId": "computing",
       "majorId": "network-engineering",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/jp/default/1.json",
-      "sha256": "b40877bfdc04d39987c5d3f8ef1dba2303f613c71b0006300d93c7fb1d22613a",
-      "size": 10557
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/jp/1/1.json",
+      "sha256": "05a67c1cb360cb115481389ff01ad9a16aa8eb6aceea66ee259b94eefb936dde",
+      "size": 19573
     },
     {
       "collegeId": "computing",
       "majorId": "network-engineering",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/en/default/2.json",
-      "sha256": "ac7d5cab124c3dcdecff44ab4ff3988c523a4cfdead796b344b9689efc608fc3",
-      "size": 8112
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/en/1/2.json",
+      "sha256": "5d69b814345439ebe2785f592ce9e745b50ebf43ced42815b2982a7d5b8ab93f",
+      "size": 8106
     },
     {
       "collegeId": "computing",
       "majorId": "network-engineering",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/network-engineering/2026/jp/default/2.json",
-      "sha256": "7fd74923b10b8b3c98233365ea792bf98c985fa6eb33256990092c988db21063",
-      "size": 8094
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/jp/1/2.json",
+      "sha256": "f034d3365edd9417415c02cb000fa70a5b521c681b2a779c5297c7aedf120071",
+      "size": 8088
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "network-engineering",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/en/2/1.json",
+      "sha256": "3c5cabaca6a1ba6ddb2a8afb8f9c9d148319861807529de665cc495575e8ee33",
+      "size": 19019
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "network-engineering",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/jp/2/1.json",
+      "sha256": "811f3cd3f98d2d51a4789bb98e677f877b9e865858a4897339eb0345a7b37667",
+      "size": 19573
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "network-engineering",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/en/2/2.json",
+      "sha256": "944b352da4a3cc85a48f573e8d5320a4b1828e2a7ba4b9c3536fe4baa0905e42",
+      "size": 8106
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "network-engineering",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/network-engineering/2026/jp/2/2.json",
+      "sha256": "2949b8feb91ea4ea38348ba6282555cff9691883bc75dd85d4501d180a011278",
+      "size": 8088
     },
     {
       "collegeId": "computing",
       "majorId": "digital-media-technology",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/en/default/1.json",
-      "sha256": "0fe69bae8aef26acbca7ac13b92b387381c7a784da89c2c2fc732dc367593e50",
-      "size": 7527
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/en/1/1.json",
+      "sha256": "a44580218c567457a08242afc99cb2995925701d5f680efea7639c1c9525e5b6",
+      "size": 16543
     },
     {
       "collegeId": "computing",
       "majorId": "digital-media-technology",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/jp/default/1.json",
-      "sha256": "7274b7f7bfd1b037727800a3a1edf6d4c266abb183425b854c39c19f044f1d47",
-      "size": 8472
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/jp/1/1.json",
+      "sha256": "75a71759f2662742d32f8c006aab26d31519e8e0b840295cdedb3cda9a026c11",
+      "size": 17488
     },
     {
       "collegeId": "computing",
       "majorId": "digital-media-technology",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/en/default/2.json",
-      "sha256": "0abb9870e3f8c98694beccd4a99907e461357bae3c18237c956ee01b63375e71",
-      "size": 7086
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/en/1/2.json",
+      "sha256": "8b335ba5f2daf7cccc41d5eb9e9fa405043050eac819699b477ffcdd83503007",
+      "size": 7080
     },
     {
       "collegeId": "computing",
       "majorId": "digital-media-technology",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/computing/digital-media-technology/2026/jp/default/2.json",
-      "sha256": "bd3309658b396394c284981cdc9486c4f9335b579fe7ee2134a8e34c7101f85d",
-      "size": 7072
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/jp/1/2.json",
+      "sha256": "651f7a6d9401a38542e988d26be39ec89ad138fbe469fa2629606e6aa71f4287",
+      "size": 7066
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "digital-media-technology",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/en/2/1.json",
+      "sha256": "4d49173d04dc2ac896cc8827c22723cf260cdf0bc9207fbf1b8d0e4b9d7db2f3",
+      "size": 16543
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "digital-media-technology",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/jp/2/1.json",
+      "sha256": "9f8aaf0d45ae8b0901c52df29aee657154337b5e8a03c22c98028b471ead3419",
+      "size": 17488
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "digital-media-technology",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/en/2/2.json",
+      "sha256": "7dbb1c1cb06924cff467e5513a0cc4e379bcd3157ccea4e2acdf4ba5938bacd1",
+      "size": 7080
+    },
+    {
+      "collegeId": "computing",
+      "majorId": "digital-media-technology",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/computing/digital-media-technology/2026/jp/2/2.json",
+      "sha256": "4059066d3e98faa8d5fee6ad23a28c2b344bce06e1516fd6cd271eceeaab1bfc",
+      "size": 7066
     },
     {
       "collegeId": "design",
       "majorId": "industrial-design",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/design/industrial-design/2026/en/default/1.json",
-      "sha256": "4fbddcaae5c5578b218e0b80274100f5eb4cb5d6e7225095d1dc7af1cdb83869",
-      "size": 13712
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/en/1/1.json",
+      "sha256": "baeb306831678b3cf810a37a617dc40ce8b5b8b6a826ed8b3356b5eb4d256046",
+      "size": 22437
     },
     {
       "collegeId": "design",
       "majorId": "industrial-design",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 1,
-      "file": "releases/2026-12-18-r4/design/industrial-design/2026/jp/default/1.json",
-      "sha256": "4f3abdb8c6c84598345c576ec8f5c8d1ba261fad0e3e2f75c8beaed7a9b407cf",
-      "size": 15044
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/jp/1/1.json",
+      "sha256": "afd75125dd96c5d471e15cecef523193c2a8546b6ac87028fb6b4a9c0c5e48bb",
+      "size": 23769
     },
     {
       "collegeId": "design",
       "majorId": "industrial-design",
       "grade": "2026",
       "language": "en",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/design/industrial-design/2026/en/default/2.json",
-      "sha256": "e7502eb1e9459e88bf979b1e88b321aaa3afc3e79876dca21ee3795f336656b6",
-      "size": 12807
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/en/1/2.json",
+      "sha256": "401099cbdc56879f986f4a67c3fa1547ea19e204e1b1b45908bd2078ee7cc116",
+      "size": 12801
     },
     {
       "collegeId": "design",
       "majorId": "industrial-design",
       "grade": "2026",
       "language": "jp",
-      "classId": "default",
+      "classId": "1",
       "term": 2,
-      "file": "releases/2026-12-18-r4/design/industrial-design/2026/jp/default/2.json",
-      "sha256": "183eef2000f75bcae10475c7df9f5c825f6174e569a52c441b8e284f12564527",
-      "size": 12409
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/jp/1/2.json",
+      "sha256": "df1f1fa95e2be849aa60800b66ca3524271cb399f2f99820e79afe88e7e6ba5c",
+      "size": 12403
+    },
+    {
+      "collegeId": "design",
+      "majorId": "industrial-design",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/en/2/1.json",
+      "sha256": "6ffcd9f782b73ad875c5851051730b51c1f4a8758580655656574f0474b563f3",
+      "size": 22437
+    },
+    {
+      "collegeId": "design",
+      "majorId": "industrial-design",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 1,
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/jp/2/1.json",
+      "sha256": "6981e6d76003962192bf04676bda11add6bf6fdfc1f116db2cd474fa33e43789",
+      "size": 23769
+    },
+    {
+      "collegeId": "design",
+      "majorId": "industrial-design",
+      "grade": "2026",
+      "language": "en",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/en/2/2.json",
+      "sha256": "f7e075bb3a6d303aa9e6423d54ca061e9e51107efca7c30f32012d2154b91ba4",
+      "size": 12801
+    },
+    {
+      "collegeId": "design",
+      "majorId": "industrial-design",
+      "grade": "2026",
+      "language": "jp",
+      "classId": "2",
+      "term": 2,
+      "file": "releases/2026-12-18-r5/design/industrial-design/2026/jp/2/2.json",
+      "sha256": "d1abb1c0cd9a3473743c182ed9330f71ff2314ea2992caaf7b5854e728fc3fdb",
+      "size": 12403
     },
     {
       "collegeId": "business",
@@ -697,9 +889,9 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/business/big-data-management/2026/en/default/1.json",
-      "sha256": "b592099b75507466daf7b52481b0c959baa0910c0ee2d2e3ad146efdb3d6e79b",
-      "size": 13720
+      "file": "releases/2026-12-18-r5/business/big-data-management/2026/en/default/1.json",
+      "sha256": "f023cf8629cb4a387e2c2c2783fa77ae8e51909ef0cde758b4a36dcf7bbcd8fb",
+      "size": 18953
     },
     {
       "collegeId": "business",
@@ -708,9 +900,9 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/business/big-data-management/2026/jp/default/1.json",
-      "sha256": "d7af0afd9fd6b8ab5e75891c162eb3f814f79ba78eb1db7866b1bcf9c5ab7f0d",
-      "size": 15052
+      "file": "releases/2026-12-18-r5/business/big-data-management/2026/jp/default/1.json",
+      "sha256": "5c4aac17de4eb5b9541bd8b3dad06ad7e653bdc16ae12c1eb69f89092bb20e09",
+      "size": 20285
     },
     {
       "collegeId": "business",
@@ -719,8 +911,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/business/big-data-management/2026/en/default/2.json",
-      "sha256": "a25c8ef6705968e5190034de735e5ba03bbcad0d8e031561d19541206bdf6556",
+      "file": "releases/2026-12-18-r5/business/big-data-management/2026/en/default/2.json",
+      "sha256": "b30e7111033c9daecf9d9e90244f92b6977a94a69fa45e7b5ae623d4ad984448",
       "size": 3279
     },
     {
@@ -730,8 +922,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/business/big-data-management/2026/jp/default/2.json",
-      "sha256": "6c0a767c2773aed3fe4c0f3e71da355984c247c1d348e91ce64c9f3536a005be",
+      "file": "releases/2026-12-18-r5/business/big-data-management/2026/jp/default/2.json",
+      "sha256": "aec16472578609464752b1b3a862eac2693880c54e379ff36bad419087a5425e",
       "size": 3265
     },
     {
@@ -741,9 +933,9 @@
       "language": "en",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/business/logistics-management/2026/en/default/1.json",
-      "sha256": "250495e65d77e0753a46b99b25413a5c0003d99c0aedba71fc03314532b6e333",
-      "size": 8912
+      "file": "releases/2026-12-18-r5/business/logistics-management/2026/en/default/1.json",
+      "sha256": "cf9f77789e4ae7354b743118f4d04cfa00ddd56f544ea292571ecfe79d527518",
+      "size": 17934
     },
     {
       "collegeId": "business",
@@ -752,9 +944,9 @@
       "language": "jp",
       "classId": "default",
       "term": 1,
-      "file": "releases/2026-12-18-r4/business/logistics-management/2026/jp/default/1.json",
-      "sha256": "db20707c914d53a7df5c7aecafdea0d612e664d04fe8f4e72c79f2707736b2c9",
-      "size": 10258
+      "file": "releases/2026-12-18-r5/business/logistics-management/2026/jp/default/1.json",
+      "sha256": "b3134f5bfff27009f3dad0897b37bd30b83ed1a6806ebb26de540f5da0952929",
+      "size": 19280
     },
     {
       "collegeId": "business",
@@ -763,8 +955,8 @@
       "language": "en",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/business/logistics-management/2026/en/default/2.json",
-      "sha256": "828bea763ecb1375dd2400ea0e626b9a6c41636dbd848f70f84d8a4be70fb3c7",
+      "file": "releases/2026-12-18-r5/business/logistics-management/2026/en/default/2.json",
+      "sha256": "d4466261c3cc973993a9a691bca32b7eb70c77a03731cdb747fcabfc972272dc",
       "size": 6472
     },
     {
@@ -774,8 +966,8 @@
       "language": "jp",
       "classId": "default",
       "term": 2,
-      "file": "releases/2026-12-18-r4/business/logistics-management/2026/jp/default/2.json",
-      "sha256": "f3df082f46137af71d18f05b48d1a0a454b5377b07a6bca83f6d03dda3fb684f",
+      "file": "releases/2026-12-18-r5/business/logistics-management/2026/jp/default/2.json",
+      "sha256": "206c7382c7882ed70605327a4e0c492847ead428cde42937f5e8f6f0df61d93d",
       "size": 6472
     }
   ]
