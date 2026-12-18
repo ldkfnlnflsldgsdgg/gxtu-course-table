@@ -39,6 +39,7 @@
 
 ```text
 https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json
+https://api.github.com/repos/ldkfnlnflsldgsdgg/gxtu-course-table/contents/timetable/manifest.json?ref=main
 https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/timetable/manifest.json
 ```
 

@@ -210,7 +210,14 @@ class TimetableReleaseService {
     try {
       final request = await client.getUrl(uri).timeout(_timeout);
       request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
-      request.headers.set(HttpHeaders.acceptHeader, accept);
+      // GitHub's contents API returns metadata JSON by default; requesting the
+      // raw media type lets it serve the same bytes as raw.githubusercontent.
+      request.headers.set(
+        HttpHeaders.acceptHeader,
+        uri.host == 'api.github.com'
+            ? 'application/vnd.github.raw+json'
+            : accept,
+      );
       final response = await request.close().timeout(_timeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         await response.drain<void>();
