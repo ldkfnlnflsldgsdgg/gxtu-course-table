@@ -84,7 +84,7 @@ CATALOG = OrderedDict(
                         "name": "计算机科学与技术",
                         "exportNames": ["计算机科学与技术"],
                         "classes": [
-                            {"id": "1", "name": "1班"},
+                            {"id": "default", "name": "1班"},
                             {"id": "2", "name": "2班"},
                         ],
                     },
@@ -93,7 +93,7 @@ CATALOG = OrderedDict(
                         "name": "网络工程",
                         "exportNames": ["网络工程"],
                         "classes": [
-                            {"id": "1", "name": "1班"},
+                            {"id": "default", "name": "1班"},
                             {"id": "2", "name": "2班"},
                         ],
                     },
@@ -102,7 +102,7 @@ CATALOG = OrderedDict(
                         "name": "数字媒体技术",
                         "exportNames": ["数字媒体技术"],
                         "classes": [
-                            {"id": "1", "name": "1班"},
+                            {"id": "default", "name": "1班"},
                             {"id": "2", "name": "2班"},
                         ],
                     },
@@ -120,7 +120,7 @@ CATALOG = OrderedDict(
                         "name": "工业设计",
                         "exportNames": ["工业设计"],
                         "classes": [
-                            {"id": "1", "name": "1班"},
+                            {"id": "default", "name": "1班"},
                             {"id": "2", "name": "2班"},
                         ],
                     }
@@ -184,6 +184,8 @@ SOURCE_FILES = {
 # 只有《军事理论》在计算机学院三个专业与工业设计之间分成两个教学班：
 # 2610122（刘俊杰）/ 2610123（石寒冬）。沿用机械工程的分班依据，
 # 同一课程有多个课程序号时“号小 = 1班”，因此这四个专业也提供 1/2 班选择。
+# 1 班内部沿用旧版 classId "default"，这样已安装 V1.0、原本选“默认”的用户
+# 可以继续在线更新，界面仍显示“1班”。
 MULTI_CLASS_MAJORS = {
     "computer-science",
     "network-engineering",
@@ -303,7 +305,7 @@ def selected_other(records, language: str, jp_rows):
 
 def selected_general(records, term: int, major_id: str, class_id: str, language: str, jp_rows):
     selected = selected_other(records, language, jp_rows)
-    if major_id in MULTI_CLASS_MAJORS and term == 1 and class_id in {"1", "2"}:
+    if major_id in MULTI_CLASS_MAJORS and term == 1 and class_id in {"default", "1", "2"}:
         section_ids = sorted(
             {
                 r["课程序号"]
@@ -312,7 +314,7 @@ def selected_general(records, term: int, major_id: str, class_id: str, language:
             }
         )
         if len(section_ids) > 1:
-            keep = section_ids[0] if class_id == "1" else section_ids[-1]
+            keep = section_ids[-1] if class_id == "2" else section_ids[0]
             selected = [
                 r
                 for r in selected

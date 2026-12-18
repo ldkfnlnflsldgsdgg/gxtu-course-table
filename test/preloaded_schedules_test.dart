@@ -47,7 +47,11 @@ void main() {
     for (final major in majors) {
       expect(major.languages.map((e) => e.id), containsAll(['en', 'jp']));
       if (multiClassMajors.contains(major.id)) {
-        expect(major.classes.map((e) => e.id), ['1', '2']);
+        expect(
+          major.classes.map((e) => e.name),
+          ['1班', '2班'],
+          reason: major.id,
+        );
       } else {
         expect(major.classes, hasLength(1));
       }
@@ -112,7 +116,7 @@ void main() {
       if (splitMajors.contains(variant['majorId'])) {
         expect(
           theoryTeachers,
-          {variant['classId'] == '1' ? '刘俊杰' : '石寒冬'},
+          {variant['classId'] == '2' ? '石寒冬' : '刘俊杰'},
           reason: label,
         );
       }
