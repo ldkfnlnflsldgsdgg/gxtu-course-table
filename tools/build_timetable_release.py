@@ -1,0 +1,621 @@
+#!/usr/bin/env python3
+"""Build the 2026-2027 广西工业学院 timetable catalog and releases.
+
+Reads the per-major XLS exports in data/exports, writes:
+  * assets/preloaded_schedules.json
+  * timetable/manifest.json
+  * timetable/releases/<revision>/<college>/<major>/<grade>/<language>/<class>/<term>.json
+  * data/exports/manifest.json
+
+The revision is the only mutable pointer. Every timetable file is immutable
+and addressed by revision so an installed app can keep old versions.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import xml.etree.ElementTree as ET
+from collections import OrderedDict
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPORT_ROOT = ROOT / "data" / "exports"
+TIMETABLE_ROOT = ROOT / "timetable"
+ASSET_PATH = ROOT / "assets" / "preloaded_schedules.json"
+RELEASE_SCHEMA_VERSION = 2
+GRADE = "2026"
+ACADEMIC_YEAR = "2026-2027"
+ZONE = ZoneInfo("Asia/Shanghai")
+
+NS = {"ss": "urn:schemas-microsoft-com:office:spreadsheet"}
+
+CATALOG = OrderedDict(
+    [
+        (
+            "mech",
+            {
+                "name": "机电工程与自动化学院",
+                "website": "https://www.gxtu.edu.cn/jdxy/",
+                "majors": [
+                    {
+                        "id": "mechanical-engineering",
+                        "name": "机械工程",
+                        "exportNames": ["机械工程"],
+                        "classes": [
+                            {"id": "1", "name": "1班"},
+                            {"id": "2", "name": "2班"},
+                        ],
+                    }
+                ],
+            },
+        ),
+        (
+            "electronics",
+            {
+                "name": "电子信息与集成电路学院",
+                "website": "https://www.gxtu.edu.cn/dzxx/",
+                "majors": [
+                    {
+                        "id": "electronic-information-science",
+                        "name": "电子信息科学与技术",
+                        "exportNames": ["电子信息科学与技术"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                    {
+                        "id": "telecom-engineering-management",
+                        "name": "电信工程及管理",
+                        "exportNames": ["电信工程与管理"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                ],
+            },
+        ),
+        (
+            "computing",
+            {
+                "name": "计算机学院",
+                "website": "https://www.gxtu.edu.cn/jsjxy/",
+                "majors": [
+                    {
+                        "id": "computer-science",
+                        "name": "计算机科学与技术",
+                        "exportNames": ["计算机科学与技术"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                    {
+                        "id": "network-engineering",
+                        "name": "网络工程",
+                        "exportNames": ["网络工程"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                    {
+                        "id": "digital-media-technology",
+                        "name": "数字媒体技术",
+                        "exportNames": ["数字媒体技术"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                ],
+            },
+        ),
+        (
+            "design",
+            {
+                "name": "设计与创意学院",
+                "website": "https://www.gxtu.edu.cn/sjycyxy/",
+                "majors": [
+                    {
+                        "id": "industrial-design",
+                        "name": "工业设计",
+                        "exportNames": ["工业设计"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    }
+                ],
+            },
+        ),
+        (
+            "business",
+            {
+                "name": "数智商务与供应链学院",
+                "website": "https://www.gxtu.edu.cn/szswygyl/",
+                "majors": [
+                    {
+                        "id": "big-data-management",
+                        "name": "大数据管理与应用",
+                        "exportNames": ["大数据管理与应用"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                    {
+                        "id": "logistics-management",
+                        "name": "物流管理",
+                        "exportNames": ["物流管理"],
+                        "classes": [{"id": "default", "name": "默认"}],
+                    },
+                ],
+            },
+        ),
+    ]
+)
+
+LANGUAGES = [
+    {"id": "en", "name": "英语"},
+    {"id": "jp", "name": "日语"},
+]
+
+# Original download names kept for the export manifest. The files themselves
+# were copied to data/exports/<term>/<major-id>.xls.
+SOURCE_FILES = {
+    ("mechanical-engineering", 1): "下载 (8).xls",
+    ("mechanical-engineering", 2): "下载 (7).xls",
+    ("electronic-information-science", 1): "下载 (3).xls",
+    ("electronic-information-science", 2): "下载 (4).xls",
+    ("telecom-engineering-management", 1): "下载 (5).xls",
+    ("telecom-engineering-management", 2): "下载 (6).xls",
+    ("big-data-management", 1): "下载 (11).xls",
+    ("big-data-management", 2): "下载 (10).xls",
+    ("logistics-management", 1): "下载 (13).xls",
+    ("logistics-management", 2): "下载 (12).xls",
+    ("computer-science", 1): "下载 (14).xls",
+    ("computer-science", 2): "下载 (15).xls",
+    ("network-engineering", 1): "下载 (17).xls",
+    ("network-engineering", 2): "下载 (16).xls",
+    ("digital-media-technology", 1): "下载 (18).xls",
+    ("digital-media-technology", 2): "下载 (19).xls",
+    ("industrial-design", 1): "下载 (21).xls",
+    ("industrial-design", 2): "下载 (20).xls",
+}
+
+PERIODS = [
+    {"jcmc": "1", "qssj": "08:25", "jssj": "09:10", "rsdmc": "上午"},
+    {"jcmc": "2", "qssj": "09:20", "jssj": "10:05", "rsdmc": "上午"},
+    {"jcmc": "3", "qssj": "10:25", "jssj": "11:10", "rsdmc": "上午"},
+    {"jcmc": "4", "qssj": "11:20", "jssj": "12:05", "rsdmc": "上午"},
+    {"jcmc": "5", "qssj": "15:00", "jssj": "15:45", "rsdmc": "下午"},
+    {"jcmc": "6", "qssj": "15:55", "jssj": "16:40", "rsdmc": "下午"},
+    {"jcmc": "7", "qssj": "17:00", "jssj": "17:45", "rsdmc": "下午"},
+    {"jcmc": "8", "qssj": "17:55", "jssj": "18:40", "rsdmc": "下午"},
+    {"jcmc": "9", "qssj": "19:40", "jssj": "20:25", "rsdmc": "晚上"},
+    {"jcmc": "10", "qssj": "20:35", "jssj": "21:20", "rsdmc": "晚上"},
+]
+
+UPPER_CLASS1_EN = [
+    "2610015", "2610018", "2610027", "2610030", "2610040",
+    "2610052", "2610070", "2610073", "2610075", "2610091",
+    "2610094", "2610117", "2610118", "2610129", "2610130",
+]
+UPPER_CLASS2_EN = [
+    "2610015", "2610019", "2610027", "2610031", "2610040",
+    "2610052", "2610089", "2610074", "2610076", "2610091",
+    "2610095", "2610117", "2610118", "2610131", "2610137",
+]
+LOWER_CLASS1_EN = [
+    "2620001", "2620006", "2620016", "2620020", "2620029",
+    "2620039", "2620044", "2620049", "2620097", "2620099",
+    "2620101", "2620102",
+]
+LOWER_CLASS2_EN = [
+    "2620001", "2620006", "2620016", "2620021", "2620030",
+    "2620040", "2620045", "2620050", "2620073", "2620098",
+    "2620100", "2620102",
+]
+
+TRIM_TO_TERM = {
+    ("en", "en"): (set(), set()),
+}
+
+
+def load_records(path: Path) -> list[dict[str, str]]:
+    root = ET.parse(path).getroot()
+    ws = root.find("ss:Worksheet", NS)
+    table = ws.find("ss:Table", NS)
+    rows: list[list[str]] = []
+    for row in table.findall("ss:Row", NS):
+        values = []
+        for cell in row.findall("ss:Cell", NS):
+            data = cell.find("ss:Data", NS)
+            values.append("".join(data.itertext()).strip() if data is not None else "")
+        rows.append(values)
+    header_index = next(i for i, row in enumerate(rows[:5]) if "专业" in row)
+    header = rows[header_index]
+    result = []
+    for row in rows[header_index + 1 :]:
+        padded = row + [""] * (len(header) - len(row))
+        if not any(padded):
+            continue
+        result.append(dict(zip(header, padded)))
+    return result
+
+
+def selected_mechanical(records, term: int, class_id: str, language: str):
+    base = {
+        (1, "1"): UPPER_CLASS1_EN,
+        (1, "2"): UPPER_CLASS2_EN,
+        (2, "1"): LOWER_CLASS1_EN,
+        (2, "2"): LOWER_CLASS2_EN,
+    }[(term, class_id)]
+    ids = list(base)
+    if language == "jp":
+        ids = [x for x in ids if x not in {"2610030", "2610031", "2620049", "2620050"}]
+        ids.append("2610115" if term == 1 else "2620074")
+    wanted = set(ids)
+    return [r for r in records if r.get("课程序号") in wanted]
+
+
+def japanese_records(mechanical_records):
+    return [r for r in mechanical_records if "大学日语" in r.get("课程名称", "")]
+
+
+def selected_other(records, language: str, jp_rows):
+    if language == "en":
+        return list(records)
+    own_jp = [r for r in records if "大学日语" in r.get("课程名称", "")]
+    jp = own_jp or jp_rows
+    return [r for r in records if "大学英语" not in r.get("课程名称", "")] + list(jp)
+
+
+def span_of(jc: str):
+    parts = [int(p) for p in jc.split("-") if p]
+    return parts[0], parts[-1] - parts[0] + 1
+
+
+def weeks_of(zcd: str):
+    parts = [int(p) for p in str(zcd).split("-") if p]
+    return parts[0], parts[-1]
+
+
+def week_text(start: int, end: int) -> str:
+    return str(start) if start == end else f"{start}-{end}"
+
+
+def exclude_training_weeks(start: int, end: int):
+    if end < 14 or start > 15:
+        return [(start, end)]
+    result = []
+    if start < 14:
+        result.append((start, 13))
+    if end > 15:
+        result.append((16, end))
+    return result
+
+
+def make_raw(
+    records,
+    term: int,
+    variant: dict,
+    college_name: str,
+    major_name: str,
+    add_military_training: bool,
+    scraped_at: str,
+):
+    kb = []
+    for record in records:
+        block = int(record["节次"])
+        kb.append(
+            {
+                "kch_id": record["课程序号"],
+                "kch": record["课程代码"],
+                "kcmc": record["课程名称"],
+                "jxbmc": record["课程序号"],
+                "xm": record["教师"],
+                "cdmc": record["教室"],
+                "xqj": record["星期"],
+                "jc": f"{2 * block - 1}-{2 * block}",
+                "zcd": week_text(record["开始周"], record["结束周"]),
+                "xf": record["学分"],
+                "kcxz": "",
+                "kcbj": "",
+                "kclb": "",
+                "xqmc": "",
+            }
+        )
+
+    if add_military_training:
+        adjusted = []
+        for item in kb:
+            start_node, step = span_of(item["jc"])
+            if start_node + step - 1 <= 8:
+                start, end = weeks_of(item["zcd"])
+                for a, b in exclude_training_weeks(start, end):
+                    copy = dict(item)
+                    copy["zcd"] = week_text(a, b)
+                    adjusted.append(copy)
+            else:
+                adjusted.append(item)
+        for day in range(1, 8):
+            for jc in ("1-2", "3-4", "5-6", "7-8"):
+                adjusted.append(
+                    {
+                        "kch_id": "JX1415",
+                        "kch": "MILITARY_TRAINING",
+                        "kcmc": "军训",
+                        "jxbmc": "JX1415",
+                        "xm": "黎香",
+                        "cdmc": "",
+                        "xqj": str(day),
+                        "jc": jc,
+                        "zcd": "14-15",
+                        "xf": "2",
+                        "kcxz": "",
+                        "kcbj": "",
+                        "kclb": "",
+                        "xqmc": "",
+                    }
+                )
+        kb = adjusted
+
+    semester = (
+        f"{ACADEMIC_YEAR}学年第1学期(2026-09-07至2027-01-17)"
+        if term == 1
+        else f"{ACADEMIC_YEAR}学年第2学期(2027-02-22至2027-07-04)"
+    )
+    return {
+        "rawSchedule": {
+            "kbList": kb,
+            "xsxx": {
+                "XM": "小霖",
+                "XH": "20260001",
+                "BJMC": f"{major_name}{GRADE}级",
+                "ZYMC": major_name,
+            },
+        },
+        "rawPeriods": PERIODS,
+        "semesterText": semester,
+        "portalInfo": {
+            "name": "小霖",
+            "className": f"{major_name}{GRADE}级",
+            "id": "20260001",
+            "college": college_name,
+        },
+        "scrapedAt": scraped_at,
+        "variant": variant,
+    }
+
+
+def build_catalog():
+    colleges = []
+    for college_id, college in CATALOG.items():
+        majors = []
+        for major in college["majors"]:
+            majors.append(
+                {
+                    "id": major["id"],
+                    "name": major["name"],
+                    "exportNames": major["exportNames"],
+                    "languages": LANGUAGES,
+                    "classes": major["classes"],
+                    "grades": [GRADE],
+                    "terms": [1, 2],
+                }
+            )
+        colleges.append(
+            {
+                "id": college_id,
+                "name": college["name"],
+                "website": college["website"],
+                "majors": majors,
+            }
+        )
+    return {
+        "schemaVersion": 2,
+        "school": {
+            "id": "gxtu",
+            "name": "广西工业学院",
+            "website": "https://www.gxtu.edu.cn/",
+            "collegeDirectory": "https://www.gxtu.edu.cn/jxjg/list.htm",
+            "programsPage": "https://www.gxtu.edu.cn/2026/0816/c70a101/page.htm",
+        },
+        "grades": [GRADE],
+        "terms": [
+            {"id": 1, "name": "上学期"},
+            {"id": 2, "name": "下学期"},
+        ],
+        "colleges": colleges,
+    }
+
+
+def variant_path(variant: dict) -> str:
+    return (
+        f"releases/{variant['_revision']}/{variant['collegeId']}/"
+        f"{variant['majorId']}/{variant['grade']}/{variant['language']}/"
+        f"{variant['classId']}/{variant['term']}.json"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--revision", default="2026-12-18-r2")
+    parser.add_argument(
+        "--published-at",
+        default=datetime.now(ZONE).isoformat(timespec="seconds"),
+    )
+    parser.add_argument(
+        "--notes",
+        default="2026级9个专业；机械工程分1/2班；其他专业日语使用校级大学日语课程；下学期按当前教务导出使用。",
+    )
+    args = parser.parse_args()
+    if not args.revision or "/" in args.revision or "\\" in args.revision:
+        raise SystemExit("invalid revision")
+
+    scraped_at = datetime.now(ZONE).isoformat(timespec="seconds")
+    catalog = build_catalog()
+
+    exports_by_major_term = {}
+    mechanical = {}
+    for term in (1, 2):
+        for college in CATALOG.values():
+            for major in college["majors"]:
+                path = EXPORT_ROOT / f"{ACADEMIC_YEAR}-{term}" / f"{major['id']}.xls"
+                records = load_records(path)
+                exports_by_major_term[(major["id"], term)] = records
+                if major["id"] == "mechanical-engineering":
+                    mechanical[term] = records
+
+    schedules = []
+    for college_id, college in CATALOG.items():
+        for major in college["majors"]:
+            for term in (1, 2):
+                records = exports_by_major_term[(major["id"], term)]
+                jp_rows = japanese_records(mechanical[term])
+                classes = major["classes"]
+                for class_opt in classes:
+                    for language in ("en", "jp"):
+                        if major["id"] == "mechanical-engineering":
+                            selected = selected_mechanical(
+                                records, term, class_opt["id"], language
+                            )
+                        else:
+                            selected = selected_other(records, language, jp_rows)
+                        variant = {
+                            "collegeId": college_id,
+                            "majorId": major["id"],
+                            "grade": GRADE,
+                            "language": language,
+                            "classId": class_opt["id"],
+                            "term": term,
+                        }
+                        schedules.append(
+                            make_raw(
+                                selected,
+                                term,
+                                variant,
+                                college["name"],
+                                major["name"],
+                                add_military_training=(
+                                    major["id"] == "mechanical-engineering"
+                                ),
+                                scraped_at=scraped_at,
+                            )
+                        )
+
+    # Deterministic order: catalog order, major, class, term, language.
+    order = []
+    for college in catalog["colleges"]:
+        for major in college["majors"]:
+            for class_opt in major["classes"]:
+                for term in (1, 2):
+                    for lang in ("en", "jp"):
+                        order.append(
+                            (
+                                college["id"],
+                                major["id"],
+                                class_opt["id"],
+                                term,
+                                lang,
+                            )
+                        )
+    schedules.sort(
+        key=lambda s: order.index(
+            (
+                s["variant"]["collegeId"],
+                s["variant"]["majorId"],
+                s["variant"]["classId"],
+                s["variant"]["term"],
+                s["variant"]["language"],
+            )
+        )
+    )
+
+    asset = {
+        "schemaVersion": 2,
+        "generatedAt": scraped_at,
+        "catalog": catalog,
+        "schedules": schedules,
+    }
+    ASSET_PATH.write_text(
+        json.dumps(asset, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    entries = []
+    release_root = TIMETABLE_ROOT / "releases" / args.revision
+    for schedule in schedules:
+        variant = dict(schedule["variant"])
+        variant["_revision"] = args.revision
+        rel = variant_path(variant)
+        del variant["_revision"]
+        payload = dict(schedule)
+        payload.pop("variant", None)
+        data = json.dumps(
+            dict(payload, variant=schedule["variant"]),
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        target = TIMETABLE_ROOT / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        digest = hashlib.sha256(data).hexdigest()
+        path = rel.split("/", 2)[2]
+        entries.append(
+            {
+                "college": variant["collegeId"],
+                "major": variant["majorId"],
+                "grade": variant["grade"],
+                "language": variant["language"],
+                "classId": variant["classId"],
+                "term": variant["term"],
+                "file": rel,
+                "sha256": digest,
+                "size": len(data),
+            }
+        )
+
+    manifest = {
+        "schemaVersion": RELEASE_SCHEMA_VERSION,
+        "revision": args.revision,
+        "publishedAt": args.published_at,
+        "notes": args.notes,
+        "catalog": catalog,
+        "entries": entries,
+    }
+    TIMETABLE_ROOT.mkdir(parents=True, exist_ok=True)
+    (TIMETABLE_ROOT / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    # Data export manifest (documentation + audit trail).
+    export_manifest = {
+        "schemaVersion": 2,
+        "school": "广西工业学院",
+        "grade": GRADE,
+        "collegeSource": "https://www.gxtu.edu.cn/jxjg/list.htm",
+        "note": "重新逐学院逐专业导出的2026级课表。下学期按当前导出使用；2027级暂未提供。",
+        "files": [],
+        "notes": [
+            "下载 (7).xls 与下载 (9).xls 内容相同，均为机械工程下学期，仅保留一份。",
+            "下载 (1).xls 与下载 (8).xls 均为机械工程上学期；实际采用下载 (8).xls。",
+            "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。",
+        ],
+    }
+    for (major_id, term), source in SOURCE_FILES.items():
+        if major_id == "mechanical-engineering" and term == 1:
+            chosen = "下载 (8).xls"
+        elif major_id == "mechanical-engineering" and term == 2:
+            chosen = "下载 (7).xls"
+        else:
+            chosen = source
+        records = exports_by_major_term[(major_id, term)]
+        export_manifest["files"].append(
+            {
+                "file": f"{ACADEMIC_YEAR}-{term}/{major_id}.xls",
+                "sourceFile": chosen,
+                "term": "upper" if term == 1 else "lower",
+                "major": major_id,
+                "dataRows": len(records),
+            }
+        )
+    (EXPORT_ROOT / "manifest.json").write_text(
+        json.dumps(export_manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    print(f"schedules: {len(schedules)}")
+    print(f"entries: {len(entries)}")
+    print(f"manifest: {TIMETABLE_ROOT / 'manifest.json'}")
+    print(f"preloaded: {ASSET_PATH} ({ASSET_PATH.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()

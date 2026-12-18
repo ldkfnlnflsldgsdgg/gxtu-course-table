@@ -1,129 +1,140 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "school": "广西工业学院",
   "grade": "2026",
   "collegeSource": "https://www.gxtu.edu.cn/jxjg/list.htm",
-  "note": "原始教务导出，仅作存档与后续生成器输入，不代表已可对外发布。文件名为本仓库统一名称，sourceFile 为下载时的原始文件名。",
+  "note": "重新逐学院逐专业导出的2026级课表。下学期按当前导出使用；2027级暂未提供。",
   "files": [
     {
-      "file": "2026-2027-1/mechanical.xls",
-      "sourceFile": "下载 (14).xls",
-      "term": "upper",
-      "college": "机电工程与自动化学院",
-      "majors": ["机械工程"],
-      "dataRows": 179,
-      "status": "available"
-    },
-    {
-      "file": "2026-2027-2/mechanical.xls",
-      "sourceFile": "下载 (13).xls",
-      "term": "lower",
-      "college": "机电工程与自动化学院",
-      "majors": ["机械工程"],
-      "dataRows": 210,
-      "status": "available"
-    },
-    {
-      "file": "2026-2027-1/electronics.xls",
-      "sourceFile": "下载 (4).xls",
-      "term": "upper",
-      "college": "电子信息与集成电路学院",
-      "majors": ["电子信息科学与技术", "电信工程及管理"],
-      "dataRows": 132,
-      "status": "available"
-    },
-    {
-      "file": "2026-2027-2/electronics.xls",
-      "sourceFile": "下载 (5).xls",
-      "term": "lower",
-      "college": "电子信息与集成电路学院",
-      "majors": ["电子信息科学与技术", "电信工程及管理"],
-      "dataRows": 40,
-      "status": "needs-review"
-    },
-    {
-      "file": "2026-2027-1/business.xls",
-      "sourceFile": "下载 (6).xls",
-      "term": "upper",
-      "college": "数智商务与供应链学院",
-      "majors": ["大数据管理与应用", "物流管理"],
-      "dataRows": 103,
-      "status": "available"
-    },
-    {
-      "file": "2026-2027-2/business.xls",
+      "file": "2026-2027-1/mechanical-engineering.xls",
       "sourceFile": "下载 (8).xls",
-      "term": "lower",
-      "college": "数智商务与供应链学院",
-      "majors": ["大数据管理与应用", "物流管理"],
-      "dataRows": 38,
-      "status": "needs-review"
-    },
-    {
-      "file": "2026-2027-1/computing.xls",
-      "sourceFile": "下载 (10).xls",
       "term": "upper",
-      "college": "计算机学院",
-      "majors": ["数字媒体技术", "网络工程", "计算机科学与技术"],
-      "dataRows": 157,
-      "status": "available"
+      "major": "mechanical-engineering",
+      "dataRows": 179
     },
     {
-      "file": "2026-2027-2/computing.xls",
-      "sourceFile": "下载 (9).xls",
+      "file": "2026-2027-2/mechanical-engineering.xls",
+      "sourceFile": "下载 (7).xls",
       "term": "lower",
-      "college": "计算机学院",
-      "majors": ["数字媒体技术", "网络工程", "计算机科学与技术"],
-      "dataRows": 82,
-      "status": "needs-review"
+      "major": "mechanical-engineering",
+      "dataRows": 210
     },
     {
-      "file": "2026-2027-1/design.xls",
+      "file": "2026-2027-1/electronic-information-science.xls",
+      "sourceFile": "下载 (3).xls",
+      "term": "upper",
+      "major": "electronic-information-science",
+      "dataRows": 77
+    },
+    {
+      "file": "2026-2027-2/electronic-information-science.xls",
+      "sourceFile": "下载 (4).xls",
+      "term": "lower",
+      "major": "electronic-information-science",
+      "dataRows": 25
+    },
+    {
+      "file": "2026-2027-1/telecom-engineering-management.xls",
+      "sourceFile": "下载 (5).xls",
+      "term": "upper",
+      "major": "telecom-engineering-management",
+      "dataRows": 55
+    },
+    {
+      "file": "2026-2027-2/telecom-engineering-management.xls",
+      "sourceFile": "下载 (6).xls",
+      "term": "lower",
+      "major": "telecom-engineering-management",
+      "dataRows": 15
+    },
+    {
+      "file": "2026-2027-1/big-data-management.xls",
       "sourceFile": "下载 (11).xls",
       "term": "upper",
-      "college": "设计与创意学院",
-      "majors": ["工业设计"],
-      "dataRows": 63,
-      "status": "available"
-    }
-  ],
-  "missing": [
+      "major": "big-data-management",
+      "dataRows": 64
+    },
     {
+      "file": "2026-2027-2/big-data-management.xls",
+      "sourceFile": "下载 (10).xls",
       "term": "lower",
-      "college": "设计与创意学院",
-      "majors": ["工业设计"],
-      "reason": "下载 (12).xls 与下载 (11).xls 内容完全一致，不是有效的下学期文件"
-    }
-  ],
-  "excludedDuplicates": [
-    {
-      "sourceFile": "下载 (7).xls",
-      "duplicateOf": "下载 (6).xls",
-      "reason": "文件声称为下学期，但数据行与下载 (6).xls 完全相同；不能作为大数据管理与应用/物流管理下学期数据"
+      "major": "big-data-management",
+      "dataRows": 11
     },
     {
+      "file": "2026-2027-1/logistics-management.xls",
+      "sourceFile": "下载 (13).xls",
+      "term": "upper",
+      "major": "logistics-management",
+      "dataRows": 39
+    },
+    {
+      "file": "2026-2027-2/logistics-management.xls",
       "sourceFile": "下载 (12).xls",
-      "duplicateOf": "下载 (11).xls",
-      "reason": "文件声称为下学期，但数据行与下载 (11).xls 完全相同；不能作为工业设计下学期数据"
+      "term": "lower",
+      "major": "logistics-management",
+      "dataRows": 27
     },
     {
-      "sourceFile": "下载 (1).xls",
-      "duplicateOf": "下载 (14).xls",
-      "reason": "与下载 (14).xls 字节级完全相同，仅保留一份"
+      "file": "2026-2027-1/computer-science.xls",
+      "sourceFile": "下载 (14).xls",
+      "term": "upper",
+      "major": "computer-science",
+      "dataRows": 81
+    },
+    {
+      "file": "2026-2027-2/computer-science.xls",
+      "sourceFile": "下载 (15).xls",
+      "term": "lower",
+      "major": "computer-science",
+      "dataRows": 17
+    },
+    {
+      "file": "2026-2027-1/network-engineering.xls",
+      "sourceFile": "下载 (17).xls",
+      "term": "upper",
+      "major": "network-engineering",
+      "dataRows": 44
+    },
+    {
+      "file": "2026-2027-2/network-engineering.xls",
+      "sourceFile": "下载 (16).xls",
+      "term": "lower",
+      "major": "network-engineering",
+      "dataRows": 35
+    },
+    {
+      "file": "2026-2027-1/digital-media-technology.xls",
+      "sourceFile": "下载 (18).xls",
+      "term": "upper",
+      "major": "digital-media-technology",
+      "dataRows": 32
+    },
+    {
+      "file": "2026-2027-2/digital-media-technology.xls",
+      "sourceFile": "下载 (19).xls",
+      "term": "lower",
+      "major": "digital-media-technology",
+      "dataRows": 30
+    },
+    {
+      "file": "2026-2027-1/industrial-design.xls",
+      "sourceFile": "下载 (21).xls",
+      "term": "upper",
+      "major": "industrial-design",
+      "dataRows": 63
+    },
+    {
+      "file": "2026-2027-2/industrial-design.xls",
+      "sourceFile": "下载 (20).xls",
+      "term": "lower",
+      "major": "industrial-design",
+      "dataRows": 59
     }
   ],
-  "unused": [
-    {
-      "sourceFile": "下载.xls",
-      "reason": "机械工程上学期文件，行数与下载 (14).xls 相同但内容不同，未采用；待确认哪一份是最终导出"
-    },
-    {
-      "sourceFile": "下载 (2).xls",
-      "reason": "机械工程下学期旧导出，206 条数据；与下载 (13).xls（210 条）不同，未采用；待确认保留哪一份"
-    },
-    {
-      "sourceFile": "下载 (3).xls",
-      "reason": "本轮 Downloads 中已不存在，无法核对"
-    }
+  "notes": [
+    "下载 (7).xls 与下载 (9).xls 内容相同，均为机械工程下学期，仅保留一份。",
+    "下载 (1).xls 与下载 (8).xls 均为机械工程上学期；实际采用下载 (8).xls。",
+    "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。"
   ]
 }
