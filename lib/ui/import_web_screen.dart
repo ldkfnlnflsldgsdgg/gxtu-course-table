@@ -136,7 +136,7 @@ class _ImportWebScreenState extends State<ImportWebScreen> {
       }
       if (preview == null) {
         throw FormatException(host.contains('hsu.edu.cn')
-            ? '黄山学院请使用已适配高校入口，不要从未适配网页导入。'
+            ? '请使用应用内的课表选择，不要从未适配网页导入。'
             : (lastParseError ?? '没有在当前页面识别到课表'));
       }
       if (!mounted) return;
@@ -416,4 +416,3 @@ class _ImportWebScreenState extends State<ImportWebScreen> {
     );
   }
 }
-

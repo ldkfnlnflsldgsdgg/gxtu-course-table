@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../app_controller.dart';
-import '../calendar_export.dart';
 import '../models.dart';
 import '../pixel_icons.dart';
 import 'frame_stats.dart';
@@ -706,6 +705,5 @@ class _CountdownTickerState extends State<CountdownTicker> {
   @override
   Widget build(BuildContext context) => widget.builder(context, DateTime.now());
 }
-
 
 

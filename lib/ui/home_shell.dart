@@ -14,6 +14,7 @@ import 'motion.dart';
 import 'courses_screen.dart';
 import 'compact_widget.dart';
 import 'settings_screen.dart';
+import 'timetable_selection_screen.dart';
 import 'today_screen.dart';
 import 'week_screen.dart';
 import '../pixel_icons.dart';
@@ -118,6 +119,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (Platform.isWindows && controller.compactMode) {
       return CompactWidget(controller: controller);
     }
+    if (controller.needsTimetableSelection) {
+      return TimetableSelectionScreen(controller: controller, onboarding: true);
+    }
     if (controller.schedule == null) {
       return Scaffold(
         appBar: AppBar(
@@ -133,19 +137,33 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             const SizedBox(width: 4),
           ],
         ),
-        body: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        body: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
           AppEmptyState(
             icon: Icons.event_available_outlined,
             title: '还没有课表数据',
-            subtitle: '黄山学院用户登录门户同步；其他学校可直接网页导入。',
-            actionLabel: '黄山学院登录同步',
-            onActionPressed: () => _maybeShowLogin(force: true),
+            subtitle: controller.selection == null
+                ? '请先选择学院、专业、年级和语种。'
+                : '当前选择的组合暂时没有可用课表，请重新选择或检查更新。',
+            actionLabel: '重新选择课表',
+            onActionPressed: () async {
+              await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => TimetableSelectionScreen(
+                    controller: controller,
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: _openOtherImport,
+            onPressed: controller.syncing
+                ? null
+                : () => controller.refreshPresetTimetable(),
             icon: const Icon(Icons.language, size: 18),
-            label: const Text('其他学校网页导入'),
+            label: const Text('检查课表更新'),
           ),
         ]),
       );
@@ -208,7 +226,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 alignment: Alignment.centerLeft,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (controller.usingPresetSemesters && controller.hasPresetSemesters) ...[
-                    _PresetSwitcher(controller: controller),
+                    _TermSwitcher(controller: controller),
                     const SizedBox(width: 2),
                   ],
                   _TopWeekSwitcher(
@@ -295,47 +313,58 @@ class _TopWeekSwitcher extends StatelessWidget {
   }
 }
 
-class _PresetSwitcher extends StatelessWidget {
+class _TermSwitcher extends StatelessWidget {
   final AppController controller;
-  const _PresetSwitcher({required this.controller});
+  const _TermSwitcher({required this.controller});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final schedules = controller.presetSchedules;
-    final options = controller.presetOptions;
-    final label = controller.currentPresetOption?.shortLabel ??
-        (schedules[controller.presetIndex].semester.term == 1 ? '上学期' : '下学期');
+    final selected = controller.selection;
+    if (selected == null) return const SizedBox.shrink();
+    final terms = controller.availableTerms;
+    final label = controller.termName(selected.term);
+    if (terms.length <= 1) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            color: scheme.onPrimaryContainer,
+          ),
+        ),
+      );
+    }
     return PopupMenuButton<int>(
-      tooltip: '切换学期 / 班级 / 外语',
-      initialValue: controller.presetIndex,
+      tooltip: '切换上学期 / 下学期',
+      initialValue: selected.term,
       onSelected: (index) async {
-        await controller.switchPresetSchedule(index);
+        await controller.switchTerm(index);
       },
       itemBuilder: (context) {
-        final items = <PopupMenuEntry<int>>[];
-        for (var i = 0; i < schedules.length; i++) {
-          if (i > 0 && i < options.length && options[i].term != options[i - 1].term) {
-            items.add(const PopupMenuDivider());
-          }
-          final option = i < options.length ? options[i] : null;
-          final text = option == null
-              ? '${schedules[i].semester.academicYear} ${schedules[i].semester.term == 1 ? '上学期' : '下学期'}'
-              : option.fullLabel(schedules[i].semester.academicYear);
-          items.add(PopupMenuItem<int>(
-            value: i,
+        return [
+          for (final term in terms)
+            PopupMenuItem<int>(
+              value: term,
             child: Row(children: [
               Icon(
-                i == controller.presetIndex ? Icons.check_circle : Icons.circle_outlined,
+                term == selected.term
+                    ? Icons.check_circle
+                    : Icons.circle_outlined,
                 size: 17,
-                color: i == controller.presetIndex ? scheme.primary : scheme.outline,
+                color: term == selected.term ? scheme.primary : scheme.outline,
               ),
               const SizedBox(width: 8),
-              Flexible(child: Text(text)),
+              Flexible(child: Text(controller.termName(term))),
             ]),
-          ));
-        }
-        return items;
+            ),
+        ];
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),

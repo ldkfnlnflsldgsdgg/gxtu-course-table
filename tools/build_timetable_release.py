@@ -549,8 +549,8 @@ def main():
         path = rel.split("/", 2)[2]
         entries.append(
             {
-                "college": variant["collegeId"],
-                "major": variant["majorId"],
+                "collegeId": variant["collegeId"],
+                "majorId": variant["majorId"],
                 "grade": variant["grade"],
                 "language": variant["language"],
                 "classId": variant["classId"],

@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 const List<String> kWeekdays = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const List<String> kWeekdaysFull = [
   '',
@@ -255,7 +253,7 @@ class Schedule {
     required this.meetings,
     required this.conflicts,
     required this.fetchedAt,
-    this.source = '黄山学院教务管理系统',
+    this.source = '广西工业学院课表',
   });
 
   int currentWeek([DateTime? date]) {

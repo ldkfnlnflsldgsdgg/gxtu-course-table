@@ -118,7 +118,7 @@ class GoogleCalendarImport {
       '上课时间：${m.startTime}–${m.endTime(mode)}（北京时间）',
       if (m.credits != null) '学分：${m.credits}',
       if (m.adjusted && m.adjustNote.isNotEmpty) '调课说明：${m.adjustNote}',
-      '来源：黄山学院教务管理系统 · 课程表',
+      '来源：广西工业学院课表',
     ];
     return lines.join('\n');
   }

@@ -14,48 +14,56 @@
 
 ## 当前状态
 
-- 应用版本：**3.5.0**（versionCode 61），包名 `com.hsu.hsu_schedule`。
-- 内置课表：机械工程 2026 级，1/2 班 × 英语/日语 × 上/下学期的 8 套课表。
-- 在线发布文件：`timetable/manifest.json` + `timetable/releases/`（当前仍为 8 套课表一起下发的旧结构，尚未按学院/专业拆分）。
-- 新专业数据：已收集 2026 级 9 个专业的上/下学期原始导出，但部分文件疑似不完整或缺失，**暂不作为正式课表对外发布**。
-- App 源码里的 GitHub 仓库地址仍指向上游 `chengxixian/course-table`；把更新地址切到本仓库、重新打包 APK 属于下一步工作。
+- 应用版本：**3.6.0**（versionCode 62），包名 `com.hsu.hsu_schedule`。
+- 首次进入按 **学院 → 专业 → 年级 → 语种 →（机械工程）班级** 选择；进入课表页后左上角只切换上学期 / 下学期。
+- 内置 2026 级 **5 个学院、9 个专业、英语/日语共 40 套课表**；除机械工程外，其他专业只有一个班。
+- 在线更新采用 `manifest.json`（schemaVersion 2）+ 按组合的版本文件；客户端只下载当前选择。
+- 支持保留多个已下载版本、切换版本、删除旧版本、回退到内置课表；下载或校验失败时保留当前课表。
+- 课表更新地址固定在本仓库，新增课表版本不需要重新安装 APK；App 自身的版本更新仍通过 GitHub Releases。
 
-学校官网核对的学院/专业对照见 [docs/学院与专业对照.md](docs/学院与专业对照.md)。
+最新下载：[Releases](https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/latest)
 
 ## 学院与专业（2026 级）
 
 | 学院 | 专业 |
 |---|---|
-| 机电工程与自动化学院 | 机械工程 |
+| 机电工程与自动化学院 | 机械工程（1/2 班） |
 | 电子信息与集成电路学院 | 电子信息科学与技术、电信工程及管理 |
 | 计算机学院 | 计算机科学与技术、网络工程、数字媒体技术 |
 | 设计与创意学院 | 工业设计 |
 | 数智商务与供应链学院 | 大数据管理与应用、物流管理 |
 
-学院名称以学校官网 [教学机构页面](https://www.gxtu.edu.cn/jxjg/list.htm) 为准（旧资料中的海洋工程学院、电子信息学院、计算机工程学院、经济与管理学院等名称已不采用）。
+学院名称以学校官网 [教学机构页面](https://www.gxtu.edu.cn/jxjg/list.htm) 为准。2027 级数据暂未提供。
 
-## 数据与发布
-
-- 原始教务导出（XLS）：`data/exports/2026-2027-1/`、`data/exports/2026-2027-2/`，文件状态见 `data/exports/manifest.json`。
-- 学院/专业配置草稿：`data/colleges.json`（只确认了官网名称，年级、语种、班级仍待教务确认）。
-- 发布文件：`timetable/manifest.json` 与 `timetable/releases/<revision>.json`。
-- 交接文档：`docs/课表程序交接文档-*.md`。
-
-当前发布地址：
+## 固定发布地址
 
 ```text
 https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json
 https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/timetable/manifest.json
 ```
 
-发布脚本仍保存在交接文档记录的 `D:\DSH\work\course-table-preload\`，后续会一并移入本仓库。
+App 已内置上述地址。以后更新课表时，只需运行生成脚本并推送 `timetable/`：
+
+```bash
+python tools/build_timetable_release.py --revision 2026-12-19-r1
+git add timetable assets/preloaded_schedules.json
+git commit -m "Update timetable"
+git push
+```
+
+## 数据
+
+- 原始教务导出：`data/exports/2026-2027-1/`、`data/exports/2026-2027-2/`，按专业命名，状态见 `data/exports/manifest.json`。
+- 学院/专业配置：随 `assets/preloaded_schedules.json` 与 `timetable/manifest.json` 发布。
+- 生成脚本：`tools/build_timetable_release.py`。
+- 下学期课表按当前教务导出使用；后续拿到完整数据后重新生成即可。
+- 其他专业的日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。
 
 ## 构建
 
 ```bash
 flutter pub get
-flutter build apk --release --android-skip-build-dependency-validation \
-  --dart-define=TIMETABLE_MANIFEST_URL=https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json
+flutter build apk --release --android-skip-build-dependency-validation
 ```
 
 ## 目录
@@ -63,14 +71,12 @@ flutter build apk --release --android-skip-build-dependency-validation \
 ```text
 android/                 Android 工程（含 Classy 解析器层）
 assets/                  图标、字体、内置学校列表与内置课表
-data/
-  colleges.json          学院/专业配置草稿
-  exports/               原始教务导出与清单
+data/exports/            原始教务导出与清单
 docs/                    交接文档、隐私政策、架构说明等
 lib/                     Flutter/Dart 源码
 timetable/               在线课表 manifest 与版本化 release
-tools/                   开发辅助工具
-tests/                   Flutter 测试
+tools/                   生成与开发辅助工具
+test/                    Flutter 测试
 ```
 
 ## 许可与署名

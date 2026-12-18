@@ -7,38 +7,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
 
-import 'calendar_export.dart';
 import 'app_meta.dart';
+import 'calendar_export.dart';
 import 'generic_html_parser.dart';
 import 'imported_schedule_service.dart';
 import 'imported_source.dart';
 import 'manual_course.dart';
+import 'models.dart';
 import 'parser.dart';
 import 'schedule_overlays.dart';
-import 'models.dart';
 import 'storage.dart';
-import 'school_registry.dart';
 import 'sync_service.dart';
+import 'timetable_catalog.dart';
 import 'timetable_release_service.dart';
-
-class PresetOption {
-  final int term;
-  final int classId;
-  final String language;
-  const PresetOption({
-    required this.term,
-    required this.classId,
-    required this.language,
-  });
-
-  String get className => '机械$classId班';
-  String get classShortName => '$classId班';
-  String get languageName => language == 'jp' ? '日语' : '英语';
-  String get shortLabel =>
-      '${term == 1 ? '上' : '下'}·$classShortName·$languageName';
-  String fullLabel(String academicYear) =>
-      '$academicYear ${term == 1 ? '上学期' : '下学期'} · $className · $languageName';
-}
 
 class AppController extends ChangeNotifier {
   AppStorage? _storage;
@@ -55,16 +36,27 @@ class AppController extends ChangeNotifier {
   bool compactMode = false;
   bool initialized = false;
   DateTime? lastSync;
-  List<Schedule> _presetSchedules = [];
-  List<PresetOption> _presetOptions = [];
-  int _presetIndex = 0;
-  bool _usingPreset = false;
-  bool _usingRemoteTimetable = false;
-  String? _remoteTimetableRevision;
-  DateTime? _remoteTimetablePublishedAt;
-  DateTime? _remoteTimetableCheckedAt;
-  bool _remoteTimetableSuspended = false;
+
+  TimetableCatalog _catalog = const TimetableCatalog(
+    schoolId: 'gxtu',
+    schoolName: '广西工业学院',
+    grades: [],
+    terms: [
+      TimetableTerm(id: 1, name: '上学期'),
+      TimetableTerm(id: 2, name: '下学期'),
+    ],
+    colleges: [],
+  );
+  final Map<String, Schedule> _bundledSchedules = {};
+  TimetableVariant? _selection;
+  StoredTimetableVersion? _activeRemoteVersion;
+  String? _activeRevision;
+  bool _usingRemoteForSelection = false;
+  List<StoredTimetableVersion> _currentVersions = [];
+  DateTime? _timetableCheckedAt;
+  String? _timetableNotice;
   bool _updatingTimetable = false;
+  bool _usingPreset = false;
   int semesterRevision = 0;
 
   Timer? _desktopTimer;
@@ -76,32 +68,27 @@ class AppController extends ChangeNotifier {
     _storage = await AppStorage.create();
     settings = _storage!.settings;
     lastSync = settings.lastSync;
-    _remoteTimetableRevision = _storage!.remoteTimetableRevision;
-    _remoteTimetablePublishedAt = _storage!.remoteTimetablePublishedAt;
-    _remoteTimetableCheckedAt = _storage!.remoteTimetableCheckedAt;
-    _remoteTimetableSuspended = _storage!.remoteTimetableSuspended;
+    _timetableCheckedAt = _storage!.timetableCheckedAt;
     compactMode = _storage!.compactWidget;
     credentialsSaved = (await _storage!.readCredentials()) != null;
-    await _loadPresetSchedules();
-    final imported = _storage!.loadImportedSource();
-    if (_storage!.sourceMode == 'imported' && imported != null) {
-      schedule = ImportedScheduleService.parse(imported);
-    } else {
-      schedule = _storage!.loadSchedule();
-    }
-    _baseSchedule = schedule;
-    if (schedule == null && _presetSchedules.isNotEmpty) {
-      _usingPreset = true;
-      final stored = _storage!.presetSemesterIndex;
-      _presetIndex = stored >= 0 && stored < _presetSchedules.length
-          ? stored
-          : _defaultPresetIndex();
-      _baseSchedule = _presetSchedules[_presetIndex];
-      schedule = _baseSchedule;
-    }
     _manualCourses = _storage!.loadManualCourses();
     _meetingMoves = _storage!.loadMeetingMoves();
-    if (schedule != null) schedule = _withManual(schedule!);
+    await _loadCatalogAndBundled();
+    _loadStoredSelection();
+
+    final imported = _storage!.loadImportedSource();
+    if (_storage!.sourceMode == 'imported' && imported != null) {
+      _usingPreset = false;
+      _baseSchedule = ImportedScheduleService.parse(imported);
+      schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    } else if (_selection != null) {
+      _usingPreset = true;
+      _loadSelectionSchedule();
+    } else {
+      _usingPreset = false;
+      _baseSchedule = _storage!.loadSchedule();
+      schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    }
     if (schedule != null) {
       try {
         await WidgetBridge.update(schedule!, settings);
@@ -110,7 +97,6 @@ class AppController extends ChangeNotifier {
       }
     }
     showLogin = false;
-    unawaited(SchoolRegistry.refresh());
     initialized = true;
     notifyListeners();
     unawaited(maybeRefreshRemoteTimetable());
@@ -127,6 +113,501 @@ class AppController extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('background init failed: $e');
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Timetable catalog, selection and version cache.
+  // ---------------------------------------------------------------------
+
+  TimetableCatalog get catalog => _catalog;
+
+  TimetableVariant? get selection => _selection;
+
+  bool get needsTimetableSelection =>
+      _selection == null && schedule == null && !_usingPreset;
+
+  bool get usingPresetSemesters => _usingPreset && _selection != null;
+
+  bool get usingRemoteTimetable =>
+      _usingPreset && _usingRemoteForSelection && _activeRevision != null;
+
+  String? get remoteTimetableRevision =>
+      usingRemoteTimetable ? _activeRevision : null;
+
+  DateTime? get remoteTimetablePublishedAt =>
+      usingRemoteTimetable ? _activeRemoteVersion?.publishedAt : null;
+
+  DateTime? get remoteTimetableCheckedAt => _timetableCheckedAt;
+
+  bool get remoteTimetableSuspended => false;
+
+  String? get timetableNotice => _timetableNotice;
+
+  String get timetableManifestUrl {
+    final custom = settings.timetableManifestUrl.trim();
+    if (custom.isNotEmpty) return custom;
+    if (AppMeta.defaultTimetableManifestUrl.trim().isNotEmpty) {
+      return AppMeta.defaultTimetableManifestUrl.trim();
+    }
+    return AppMeta.defaultTimetableManifestUrls.first;
+  }
+
+  /// The fixed publish address plus mirrors. A custom URL takes precedence.
+  List<Uri> get timetableManifestUris {
+    final custom = settings.timetableManifestUrl.trim();
+    final raw = custom.isNotEmpty
+        ? <String>[custom]
+        : AppMeta.defaultTimetableManifestUrls;
+    final minute = DateTime.now().millisecondsSinceEpoch ~/ 60000;
+    final result = <Uri>[];
+    for (final text in raw) {
+      final uri = Uri.tryParse(text);
+      if (uri == null ||
+          (uri.scheme != 'https' && uri.scheme != 'http') ||
+          uri.host.isEmpty) {
+        continue;
+      }
+      result.add(
+        uri.replace(
+          queryParameters: {...uri.queryParameters, 't': '$minute'},
+        ),
+      );
+    }
+    return result;
+  }
+
+  bool get hasTimetableManifestUrl =>
+      timetableManifestUrl.isNotEmpty && timetableManifestUris.isNotEmpty;
+
+  bool get hasPresetSemesters =>
+      _selection != null && availableTerms.length > 1;
+
+  List<int> get availableTerms =>
+      _catalog.major(_selection?.collegeId ?? '', _selection?.majorId ?? '')
+          ?.terms ??
+      const [1, 2];
+
+  String termName(int id) =>
+      _catalog.term(id)?.name ?? (id == 1 ? '上学期' : '下学期');
+
+  String get currentProfileLabel {
+    final selected = _selection;
+    if (selected == null) return '未选择';
+    final college = _catalog.college(selected.collegeId);
+    final major = _catalog.major(selected.collegeId, selected.majorId);
+    final language = major?.language(selected.language)?.name ?? selected.language;
+    final className =
+        major?.timetableClass(selected.classId)?.name ?? selected.classId;
+    final parts = <String>[
+      if (college != null) college.name,
+      if (major != null) major.name,
+      '${selected.grade}级',
+      language,
+      if (major != null && major.classes.length > 1) className,
+    ];
+    return parts.join(' · ');
+  }
+
+  String get currentSelectionLabel {
+    final selected = _selection;
+    if (selected == null) return '未选择';
+    return '$currentProfileLabel · ${termName(selected.term)}';
+  }
+
+  String get currentPresetLabel => currentSelectionLabel;
+
+  String? get activeTimetableRevision => _usingPreset ? _activeRevision : null;
+
+  String? get latestRemoteRevision =>
+      _currentVersions.isEmpty ? null : _currentVersions.last.revision;
+
+  List<StoredTimetableVersion> get currentRemoteVersions =>
+      List.unmodifiable(_currentVersions);
+
+  bool get currentSelectionPinned =>
+      _selection != null && (_storage?.pinnedVersion(_selection!.key) ?? false);
+
+  bool get timetableUpdating => _updatingTimetable;
+
+  Future<void> selectTimetableProfile({
+    required String collegeId,
+    required String majorId,
+    required String grade,
+    required String language,
+    required String classId,
+    int? term,
+  }) async {
+    final storage = _storage;
+    if (storage == null) return;
+    final major = _catalog.major(collegeId, majorId);
+    if (major == null) throw StateError('学院/专业不存在');
+    if (!major.grades.contains(grade)) throw StateError('该专业没有这个年级');
+    if (major.language(language) == null) throw StateError('该专业没有这个语种');
+    if (major.timetableClass(classId) == null) throw StateError('该专业没有这个班级');
+    final chosenTerm = term ?? _defaultTerm(major);
+    if (!major.terms.contains(chosenTerm)) throw StateError('该专业没有这个学期');
+    final next = TimetableVariant(
+      collegeId: collegeId,
+      majorId: majorId,
+      grade: grade,
+      language: language,
+      classId: classId,
+      term: chosenTerm,
+    );
+    _selection = next;
+    _usingPreset = true;
+    await storage.setTimetableSelectionJson(jsonEncode(next.toJson()));
+    await storage.clearImportedSource();
+    _loadSelectionSchedule();
+    error = null;
+    _timetableNotice = null;
+    semesterRevision++;
+    notifyListeners();
+    await _publishEffective();
+    if (settings.autoSync) {
+      unawaited(refreshPresetTimetable(silent: true));
+    }
+  }
+
+  Future<void> switchTerm(int term) async {
+    final storage = _storage;
+    final selected = _selection;
+    if (storage == null || selected == null) return;
+    final major = _catalog.major(selected.collegeId, selected.majorId);
+    if (major == null || !major.terms.contains(term)) return;
+    final next = selected.copyWith(term: term);
+    if (next == selected) return;
+    _selection = next;
+    _usingPreset = true;
+    await storage.setTimetableSelectionJson(jsonEncode(next.toJson()));
+    _loadSelectionSchedule();
+    error = null;
+    semesterRevision++;
+    notifyListeners();
+    await _publishEffective();
+    if (settings.autoSync) {
+      unawaited(refreshPresetTimetable(silent: true));
+    }
+  }
+
+  Future<void> activateTimetableVersion(String revision) async {
+    final storage = _storage;
+    final selected = _selection;
+    if (storage == null || selected == null) return;
+    final key = selected.key;
+    if (revision != 'bundled' &&
+        !_currentVersions.any((v) => v.revision == revision)) {
+      return;
+    }
+    await storage.setActiveVersion(key, revision);
+    final latest = latestRemoteRevision;
+    final pinned = revision == 'bundled' || revision != latest;
+    await storage.setPinnedVersion(key, pinned);
+    _loadSelectionSchedule();
+    error = null;
+    _timetableNotice = null;
+    notifyListeners();
+    await _publishEffective();
+  }
+
+  Future<void> restoreBundledTimetable() => activateTimetableVersion('bundled');
+
+  Future<void> deleteTimetableVersion(String revision) async {
+    final storage = _storage;
+    final selected = _selection;
+    if (storage == null || selected == null || revision == 'bundled') return;
+    final key = selected.key;
+    await storage.removeTimetableVersion(key, revision);
+    if (storage.activeVersion(key) == revision) {
+      await storage.setActiveVersion(key, 'bundled');
+      await storage.setPinnedVersion(key, true);
+    }
+    _currentVersions = storage.loadTimetableVersions(key);
+    _loadSelectionSchedule();
+    error = null;
+    _timetableNotice = null;
+    notifyListeners();
+    await _publishEffective();
+  }
+
+  Future<void> _loadCatalogAndBundled() async {
+    _bundledSchedules.clear();
+    try {
+      final text = await rootBundle.loadString(
+        'assets/preloaded_schedules.json',
+      );
+      final decoded = jsonDecode(text);
+      if (decoded is! Map) return;
+      final map = decoded.cast<String, dynamic>();
+      final rawCatalog = map['catalog'];
+      if (rawCatalog is Map) {
+        _catalog = TimetableCatalog.fromJson(
+          rawCatalog.cast<String, dynamic>(),
+        );
+      }
+      final entries = map['schedules'];
+      if (entries is List) {
+        for (final item in entries) {
+          if (item is! Map) continue;
+          final scheduleMap = item.cast<String, dynamic>();
+          final variantMap = scheduleMap['variant'];
+          if (variantMap is! Map) continue;
+          final variant = TimetableVariant.fromJson(
+            variantMap.cast<String, dynamic>(),
+          );
+          try {
+            final raw = RawScrape.fromJson(scheduleMap);
+            _bundledSchedules[variant.key] = ScheduleParser.build(raw);
+          } catch (e) {
+            debugPrint('bundled schedule parse failed: $e');
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('preset schedules unavailable: $e');
+    }
+    final cached = _storage?.timetableCatalogJson;
+    if (cached != null && cached.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(cached);
+        if (decoded is Map) {
+          final remote = TimetableCatalog.fromJson(
+            decoded.cast<String, dynamic>(),
+          );
+          if (remote.colleges.isNotEmpty) _catalog = remote;
+        }
+      } catch (e) {
+        debugPrint('cached timetable catalog is invalid: $e');
+      }
+    }
+  }
+
+  void _loadStoredSelection() {
+    final storage = _storage;
+    if (storage == null) return;
+    final text = storage.timetableSelectionJson;
+    if (text != null && text.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(text);
+        if (decoded is Map) {
+          final stored = TimetableVariant.fromJson(
+            decoded.cast<String, dynamic>(),
+          );
+          if (_catalog.hasVariant(stored)) {
+            _selection = stored;
+            return;
+          }
+        }
+      } catch (e) {
+        debugPrint('stored timetable selection is invalid: $e');
+      }
+      unawaited(storage.clearTimetableSelection());
+    }
+    // Upgrade the old 8-combo mechanical preset index.
+    final legacy = storage.presetSemesterIndex;
+    if (legacy >= 0) {
+      final term = legacy < 4 ? 1 : 2;
+      final within = legacy % 4;
+      final classId = within < 2 ? '1' : '2';
+      final language = within % 2 == 0 ? 'en' : 'jp';
+      final variant = TimetableVariant(
+        collegeId: 'mech',
+        majorId: 'mechanical-engineering',
+        grade: '2026',
+        language: language,
+        classId: classId,
+        term: term,
+      );
+      if (_catalog.hasVariant(variant)) {
+        _selection = variant;
+        unawaited(storage.setTimetableSelectionJson(jsonEncode(variant.toJson())));
+      }
+    }
+  }
+
+  void _loadSelectionSchedule() {
+    final storage = _storage;
+    final selected = _selection;
+    if (storage == null) return;
+    if (selected == null) {
+      _currentVersions = const [];
+      _activeRevision = null;
+      _activeRemoteVersion = null;
+      _usingRemoteForSelection = false;
+      _setBaseSchedule(null);
+      return;
+    }
+    final key = selected.key;
+    _currentVersions = storage.loadTimetableVersions(key);
+    final active = storage.activeVersion(key);
+    if (active != null && active != 'bundled') {
+      for (final version in _currentVersions) {
+        if (version.revision != active) continue;
+        final parsed = _parseStoredVersion(version, selected);
+        if (parsed != null) {
+          _activeRevision = version.revision;
+          _activeRemoteVersion = version;
+          _usingRemoteForSelection = true;
+          _setBaseSchedule(parsed);
+          return;
+        }
+      }
+    }
+    if (_bundledSchedules.containsKey(key)) {
+      _activeRevision = 'bundled';
+      _activeRemoteVersion = null;
+      _usingRemoteForSelection = false;
+      _setBaseSchedule(_bundledSchedules[key]);
+      return;
+    }
+    if (_currentVersions.isNotEmpty) {
+      final version = _currentVersions.last;
+      final parsed = _parseStoredVersion(version, selected);
+      if (parsed != null) {
+        _activeRevision = version.revision;
+        _activeRemoteVersion = version;
+        _usingRemoteForSelection = true;
+        _setBaseSchedule(parsed);
+        return;
+      }
+    }
+    _activeRevision = null;
+    _activeRemoteVersion = null;
+    _usingRemoteForSelection = false;
+    _setBaseSchedule(null);
+  }
+
+  Schedule? _parseStoredVersion(
+    StoredTimetableVersion version,
+    TimetableVariant variant,
+  ) {
+    try {
+      final raw = parseTimetableEntryJson(version.dataJson, variant);
+      return ScheduleParser.build(raw);
+    } catch (e) {
+      debugPrint('stored timetable version parse failed: $e');
+      return null;
+    }
+  }
+
+  int _defaultTerm(MajorChoice major) {
+    if (major.terms.length == 1) return major.terms.first;
+    final now = DateTime.now();
+    final lowerStart = DateTime(2027, 2, 22);
+    if (now.isBefore(lowerStart) && major.terms.contains(1)) return 1;
+    if (major.terms.contains(2)) return 2;
+    return major.terms.first;
+  }
+
+  Future<void> maybeRefreshRemoteTimetable() async {
+    if (!_usingPreset ||
+        _selection == null ||
+        !settings.autoSync ||
+        !hasTimetableManifestUrl) {
+      return;
+    }
+    final last = _timetableCheckedAt;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(minutes: 10)) {
+      return;
+    }
+    await refreshPresetTimetable(silent: true);
+  }
+
+  Future<void> refreshPresetTimetable({bool silent = false}) async {
+    final storage = _storage;
+    if (storage == null || _updatingTimetable) return;
+    final selected = _selection;
+    if (selected == null) {
+      if (!silent) {
+        error = '请先选择学院/专业后再检查课表更新';
+        notifyListeners();
+      }
+      return;
+    }
+    final manifestUris = timetableManifestUris;
+    if (manifestUris.isEmpty) {
+      if (!silent) {
+        error = '尚未配置课表更新地址，当前继续使用内置课表';
+        notifyListeners();
+      }
+      return;
+    }
+    _updatingTimetable = true;
+    syncing = true;
+    error = null;
+    _timetableNotice = null;
+    notifyListeners();
+    try {
+      final result = await TimetableReleaseService.fetchManifest(manifestUris);
+      final manifest = result.manifest;
+      if (!manifest.catalog.hasVariant(selected)) {
+        throw const TimetableReleaseException('最新学院/专业配置不包含当前组合，已保留当前课表');
+      }
+      final catalogChanged =
+          jsonEncode(manifest.catalog.toJson()) !=
+          jsonEncode(_catalog.toJson());
+      _catalog = manifest.catalog;
+      if (catalogChanged) {
+        await storage.setTimetableCatalogJson(
+          jsonEncode(manifest.catalog.toJson()),
+        );
+      }
+      final entry = manifest.entryFor(selected);
+      if (entry != null) {
+        final key = selected.key;
+        var versions = storage.loadTimetableVersions(key);
+        var stored = versions
+            .where((version) => version.revision == manifest.revision)
+            .firstOrNull;
+        if (stored == null) {
+          final json = await TimetableReleaseService.fetchEntry(entry);
+          try {
+            final raw = parseTimetableEntryJson(json, selected);
+            ScheduleParser.build(raw);
+          } catch (_) {
+            throw const TimetableReleaseException('下载的课表文件格式不正确，已保留当前课表');
+          }
+          stored = StoredTimetableVersion(
+            revision: manifest.revision,
+            publishedAt: manifest.publishedAt,
+            sha256: entry.sha256,
+            notes: manifest.notes,
+            dataJson: json,
+          );
+          versions = [...versions, stored]
+            ..sort((a, b) => a.publishedAt.compareTo(b.publishedAt));
+          await storage.saveTimetableVersions(key, versions);
+        }
+        final pinned = storage.pinnedVersion(key);
+        if (!pinned) {
+          await storage.setActiveVersion(key, manifest.revision);
+        }
+        _currentVersions = versions;
+        final previousRevision = _activeRevision;
+        _loadSelectionSchedule();
+        if (!pinned && previousRevision != _activeRevision) {
+          semesterRevision++;
+        }
+        if (pinned && _activeRevision != manifest.revision) {
+          _timetableNotice =
+              '已下载新版本 ${manifest.revision}；当前版本已固定，可在“课表版本”里切换';
+        }
+        await _publishEffective();
+      } else {
+        _currentVersions = storage.loadTimetableVersions(selected.key);
+        _timetableNotice = '该学院/专业/语言组合暂无在线课表，继续使用内置课表';
+        _loadSelectionSchedule();
+      }
+      _timetableCheckedAt = DateTime.now();
+      await storage.setTimetableCheckedAt(_timetableCheckedAt!);
+    } catch (e) {
+      error = _messageFor(e);
+    } finally {
+      _updatingTimetable = false;
+      syncing = false;
+      notifyListeners();
     }
   }
 
@@ -164,8 +645,7 @@ class AppController extends ChangeNotifier {
         await WidgetBridge.update(next, settings);
       }
       _usingPreset = false;
-      _baseSchedule = next;
-      schedule = _withManual(next);
+      _setBaseSchedule(next);
       settings = storage.settings;
       lastSync = settings.lastSync;
       credentialsSaved = (await storage.readCredentials()) != null;
@@ -176,9 +656,6 @@ class AppController extends ChangeNotifier {
       if (e is NoCredentialsException) {
         credentialsSaved = false;
         showLogin = true;
-      }
-      if (!silent) {
-        // The UI shows the error in a snackbar / account card.
       }
     } finally {
       _syncing = false;
@@ -252,56 +729,27 @@ class AppController extends ChangeNotifier {
     if (storage == null) return;
     settings = storage.settings;
     lastSync = settings.lastSync;
+    _timetableCheckedAt = storage.timetableCheckedAt;
     _manualCourses = storage.loadManualCourses();
     _meetingMoves = storage.loadMeetingMoves();
-    _baseSchedule = _usingPreset && _presetSchedules.isNotEmpty
-        ? _presetSchedules[_presetIndex]
-        : _loadBase(storage);
-    schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    final imported = storage.loadImportedSource();
+    if (storage.sourceMode == 'imported' && imported != null) {
+      _usingPreset = false;
+      _baseSchedule = ImportedScheduleService.parse(imported);
+      schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    } else if (_selection != null) {
+      _usingPreset = true;
+      _loadSelectionSchedule();
+    } else {
+      _usingPreset = false;
+      _baseSchedule = _loadBase(storage);
+      schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    }
     notifyListeners();
     unawaited(maybeRefreshRemoteTimetable());
   }
 
   bool get usingImportedSource => _storage?.sourceMode == 'imported';
-
-  bool get usingPresetSemesters => _usingPreset && _presetSchedules.isNotEmpty;
-
-  bool get usingRemoteTimetable => _usingRemoteTimetable;
-
-  String? get remoteTimetableRevision => _remoteTimetableRevision;
-
-  DateTime? get remoteTimetablePublishedAt => _remoteTimetablePublishedAt;
-
-  DateTime? get remoteTimetableCheckedAt => _remoteTimetableCheckedAt;
-
-  bool get remoteTimetableSuspended => _remoteTimetableSuspended;
-
-  String get timetableManifestUrl {
-    final custom = settings.timetableManifestUrl.trim();
-    return custom.isNotEmpty ? custom : AppMeta.defaultTimetableManifestUrl;
-  }
-
-  bool get hasTimetableManifestUrl => timetableManifestUrl.isNotEmpty;
-
-  bool get hasPresetSemesters => _presetSchedules.length > 1;
-
-  List<Schedule> get presetSchedules => List.unmodifiable(_presetSchedules);
-
-  int get presetIndex => _presetIndex;
-
-  List<PresetOption> get presetOptions => List.unmodifiable(_presetOptions);
-
-  PresetOption? get currentPresetOption =>
-      _presetIndex >= 0 && _presetIndex < _presetOptions.length
-      ? _presetOptions[_presetIndex]
-      : null;
-
-  String get currentPresetLabel {
-    final option = currentPresetOption;
-    final current = schedule;
-    if (option == null || current == null) return current?.semester.name ?? '—';
-    return option.fullLabel(current.semester.academicYear);
-  }
 
   ImportedSource? get currentImportedSource => _storage?.loadImportedSource();
 
@@ -310,7 +758,7 @@ class AppController extends ChangeNotifier {
     if (storage == null) return;
     final host = Uri.tryParse(source.url)?.host ?? '';
     if (host.contains('hsu.edu.cn')) {
-      throw const ImportException('黄山学院请使用“已适配高校”里的黄山学院入口登录同步，不要从未适配网页导入。');
+      throw const ImportException('请使用应用内的课表选择，不要从未适配网页导入。');
     }
     final parsed = ImportedScheduleService.parse(source);
     if (parsed == null) {
@@ -326,8 +774,7 @@ class AppController extends ChangeNotifier {
     }
     await storage.saveImportedSource(source);
     _usingPreset = false;
-    _baseSchedule = parsed;
-    schedule = _withManual(parsed);
+    _setBaseSchedule(parsed);
     settings = storage.settings;
     lastSync = DateTime.now();
     credentialsSaved = false;
@@ -344,9 +791,13 @@ class AppController extends ChangeNotifier {
     if (storage == null) return;
     await storage.clearImportedSource();
     credentialsSaved = (await storage.readCredentials()) != null;
-    _usingPreset = false;
-    _baseSchedule = _loadBase(storage);
-    schedule = _baseSchedule == null ? null : _withManual(_baseSchedule!);
+    if (_selection != null) {
+      _usingPreset = true;
+      _loadSelectionSchedule();
+    } else {
+      _usingPreset = false;
+      _setBaseSchedule(_loadBase(storage));
+    }
     error = null;
     notifyListeners();
     await _publishEffective();
@@ -455,6 +906,11 @@ class AppController extends ChangeNotifier {
   Schedule _withManual(Schedule base) =>
       ScheduleOverlays.compose(base, _manualCourses, _meetingMoves);
 
+  void _setBaseSchedule(Schedule? base) {
+    _baseSchedule = base;
+    schedule = base == null ? null : _withManual(base);
+  }
+
   Schedule? _loadBase(AppStorage storage) {
     if (storage.sourceMode == 'imported') {
       final source = storage.loadImportedSource();
@@ -480,8 +936,15 @@ class AppController extends ChangeNotifier {
     if (storage == null) return;
     await storage.clearCourses();
     await storage.clearManualCourses();
+    await storage.clearTimetableSelection();
+    await storage.clearTimetableSelectionState();
     _manualCourses = [];
     _meetingMoves = [];
+    _selection = null;
+    _currentVersions = const [];
+    _activeRevision = null;
+    _activeRemoteVersion = null;
+    _usingRemoteForSelection = false;
     _baseSchedule = null;
     schedule = null;
     _usingPreset = false;
@@ -508,220 +971,6 @@ class AppController extends ChangeNotifier {
       courseId,
       settings.durationMode,
     );
-  }
-
-  Future<void> _loadPresetSchedules() async {
-    _usingRemoteTimetable = false;
-    final cached = _storage?.remoteTimetableJson;
-    if (cached != null) {
-      final remote = _parsePresetBundle(cached);
-      if (remote != null) {
-        _presetSchedules = remote.schedules;
-        _presetOptions = remote.options;
-        _usingRemoteTimetable = true;
-        return;
-      }
-      debugPrint('cached remote timetable is invalid; using bundled timetable');
-    }
-    try {
-      final text = await rootBundle.loadString(
-        'assets/preloaded_schedules.json',
-      );
-      final bundled = _parsePresetBundle(text);
-      if (bundled == null) return;
-      _presetSchedules = bundled.schedules;
-      _presetOptions = bundled.options;
-    } catch (e) {
-      debugPrint('preset schedules unavailable: $e');
-    }
-  }
-
-  _PresetBundle? _parsePresetBundle(String text) {
-    try {
-      final decoded = jsonDecode(text);
-      if (decoded is! Map) return null;
-      final entries = decoded['schedules'] ?? decoded['semesters'];
-      if (entries is! List || entries.length < 8) return null;
-      final list = <Schedule>[];
-      final options = <PresetOption>[];
-      final variants = <String>{};
-      for (final item in entries) {
-        if (item is! Map) return null;
-        final map = item.cast<String, dynamic>();
-        try {
-          final raw = RawScrape.fromJson(map);
-          final built = ScheduleParser.build(raw);
-          final variant = map['variant'];
-          final variantMap = variant is Map ? variant : null;
-          final classId =
-              int.tryParse(variantMap?['classId']?.toString() ?? '') ?? 1;
-          final language = variantMap?['language']?.toString() ?? 'en';
-          final key = '${built.semester.term}|$classId|$language';
-          if (!variants.add(key)) return null;
-          list.add(built);
-          options.add(
-            PresetOption(
-              term: built.semester.term,
-              classId: classId,
-              language: language,
-            ),
-          );
-        } catch (e) {
-          debugPrint('preset schedule parse failed: $e');
-          return null;
-        }
-      }
-      if (list.length < 8) return null;
-      return _PresetBundle(list, options);
-    } catch (e) {
-      debugPrint('preset bundle parse failed: $e');
-      return null;
-    }
-  }
-
-  Future<void> maybeRefreshRemoteTimetable() async {
-    if (!_usingPreset ||
-        !settings.autoSync ||
-        !hasTimetableManifestUrl ||
-        _remoteTimetableSuspended) {
-      return;
-    }
-    final last = _remoteTimetableCheckedAt;
-    if (last != null &&
-        DateTime.now().difference(last) < const Duration(minutes: 10)) {
-      return;
-    }
-    await refreshPresetTimetable(silent: true);
-  }
-
-  Future<void> refreshPresetTimetable({bool silent = false}) async {
-    final storage = _storage;
-    if (storage == null || _updatingTimetable) return;
-    final rawUrl = timetableManifestUrl;
-    if (rawUrl.isEmpty) {
-      if (!silent) {
-        error = '尚未配置课表更新地址，当前继续使用内置课表';
-        notifyListeners();
-      }
-      return;
-    }
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
-        uri.host.isEmpty) {
-      error = '课表更新地址必须是完整的 http(s) 地址';
-      notifyListeners();
-      return;
-    }
-    _updatingTimetable = true;
-    syncing = true;
-    error = null;
-    _remoteTimetableSuspended = false;
-    await storage.setRemoteTimetableSuspended(false);
-    notifyListeners();
-    try {
-      final result = await TimetableReleaseService.fetch(
-        uri,
-        knownRevision: _usingRemoteTimetable ? _remoteTimetableRevision : null,
-        hasCache: _usingRemoteTimetable && storage.remoteTimetableJson != null,
-      );
-      final now = DateTime.now();
-      if (result.json != null) {
-        final bundle = _parsePresetBundle(result.json!);
-        if (bundle == null) {
-          throw const TimetableReleaseException('下载的课表文件格式不正确，已保留当前课表');
-        }
-        final previous =
-            _presetIndex >= 0 && _presetIndex < _presetOptions.length
-            ? _presetOptions[_presetIndex]
-            : null;
-        await storage.saveRemoteTimetable(
-          revision: result.manifest.revision,
-          publishedAt: result.manifest.publishedAt,
-          json: result.json!,
-        );
-        _presetSchedules = bundle.schedules;
-        _presetOptions = bundle.options;
-        _usingRemoteTimetable = true;
-        _remoteTimetableRevision = result.manifest.revision;
-        _remoteTimetablePublishedAt = result.manifest.publishedAt;
-        if (_usingPreset) {
-          var nextIndex = previous == null
-              ? -1
-              : _presetOptions.indexWhere(
-                  (option) =>
-                      option.term == previous.term &&
-                      option.classId == previous.classId &&
-                      option.language == previous.language,
-                );
-          if (nextIndex < 0) nextIndex = _defaultPresetIndex();
-          _presetIndex = nextIndex;
-          _baseSchedule = _presetSchedules[_presetIndex];
-          schedule = _withManual(_baseSchedule!);
-          semesterRevision++;
-          await _publishEffective();
-        }
-      }
-      _remoteTimetableCheckedAt = now;
-      await storage.setRemoteTimetableCheckedAt(now);
-    } catch (e) {
-      error = _messageFor(e);
-    } finally {
-      _updatingTimetable = false;
-      syncing = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> restoreBundledTimetable() async {
-    final storage = _storage;
-    if (storage == null) return;
-    await storage.clearRemoteTimetable();
-    _remoteTimetableSuspended = true;
-    await storage.setRemoteTimetableSuspended(true);
-    _remoteTimetableRevision = null;
-    _remoteTimetablePublishedAt = null;
-    _remoteTimetableCheckedAt = null;
-    await _loadPresetSchedules();
-    if (_usingPreset && _presetSchedules.isNotEmpty) {
-      _presetIndex = _presetIndex.clamp(0, _presetSchedules.length - 1);
-      _baseSchedule = _presetSchedules[_presetIndex];
-      schedule = _withManual(_baseSchedule!);
-      semesterRevision++;
-      await _publishEffective();
-    }
-    error = null;
-    notifyListeners();
-  }
-
-  int _defaultPresetIndex() {
-    final now = DateTime.now();
-    for (var i = 0; i < _presetSchedules.length; i++) {
-      final semester = _presetSchedules[i].semester;
-      if (!now.isBefore(semester.startDate) && !now.isAfter(semester.endDate))
-        return i;
-    }
-    for (var i = 0; i < _presetSchedules.length; i++) {
-      if (now.isBefore(_presetSchedules[i].semester.startDate)) return i;
-    }
-    return _presetSchedules.length - 1;
-  }
-
-  Future<void> switchPresetSchedule(int index) async {
-    final storage = _storage;
-    if (storage == null || index < 0 || index >= _presetSchedules.length)
-      return;
-    if (_usingPreset && index == _presetIndex && schedule != null) return;
-    _presetIndex = index;
-    _usingPreset = true;
-    _baseSchedule = _presetSchedules[index];
-    schedule = _withManual(_baseSchedule!);
-    showLogin = false;
-    error = null;
-    semesterRevision++;
-    await storage.setPresetSemesterIndex(index);
-    notifyListeners();
-    await _publishEffective();
   }
 
   Future<void> requestPinWidget() async {
@@ -800,10 +1049,4 @@ class AppController extends ChangeNotifier {
     if (text.startsWith('Exception: ')) return text.substring(11);
     return text;
   }
-}
-
-class _PresetBundle {
-  final List<Schedule> schedules;
-  final List<PresetOption> options;
-  const _PresetBundle(this.schedules, this.options);
 }

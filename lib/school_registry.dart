@@ -25,9 +25,9 @@ class SchoolRegistry {
     }
     if (_remoteLoaded) return;
     const urls = [
-      'https://cdn.jsdelivr.net/gh/chengxixian/course-table@main/schools/index.json?v=350',
-      'https://fastly.jsdelivr.net/gh/chengxixian/course-table@main/schools/index.json?v=350',
-      'https://raw.githubusercontent.com/chengxixian/course-table/main/schools/index.json?v=350',
+      'https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/schools/index.json?v=350',
+      'https://fastly.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/schools/index.json?v=350',
+      'https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/schools/index.json?v=350',
     ];
     for (final url in urls) {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);

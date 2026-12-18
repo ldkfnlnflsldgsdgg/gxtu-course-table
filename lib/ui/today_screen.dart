@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../app_controller.dart';
-import '../calendar_export.dart';
 import '../models.dart';
 import 'components.dart';
 import 'time_scene.dart';
@@ -276,6 +275,5 @@ int _classMinutes(List<Meeting> classes, String mode) {
   }
   return total;
 }
-
 
 

@@ -15,7 +15,7 @@ class CalendarExport {
     out.write('PRODID:-//Course Table//Material 3//CN\r\n');
     out.write('CALSCALE:GREGORIAN\r\n');
     out.write('METHOD:PUBLISH\r\n');
-    out.write('X-WR-CALNAME:黄山学院课程表\r\n');
+    out.write('X-WR-CALNAME:广西工业学院课程表\r\n');
     out.write('X-WR-TIMEZONE:Asia/Shanghai\r\n');
     final events = _events(schedule, mode);
     for (final event in events) {
@@ -46,12 +46,12 @@ class CalendarExport {
   static Future<int> shareAll(Schedule schedule, String mode) async {
     final ics = buildIcs(schedule, mode);
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/黄山学院全部课程.ics');
+    final file = File('${dir.path}/广西工业学院全部课程.ics');
     await file.writeAsString(ics);
     final count = _events(schedule, mode).length;
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'text/calendar')],
-      subject: '黄山学院课程表（全部课程）',
+      subject: '广西工业学院课程表（全部课程）',
       text: '已生成 $count 个课程事件，包含本学期全部课程。请选择 Google 日历导入。',
     ));
     return count;
@@ -139,7 +139,7 @@ class CalendarExport {
       '上课时间：${m.startTime}–${m.endTime(mode)}（北京时间）',
       if (m.credits != null) '学分：${m.credits}',
       if (m.adjusted && m.adjustNote.isNotEmpty) '调课说明：${m.adjustNote}',
-      '来源：黄山学院教务管理系统 · 课程表',
+      '来源：广西工业学院课表',
     ];
     return lines.join('\n');
   }

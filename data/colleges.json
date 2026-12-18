@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "school": {
     "id": "gxtu",
     "name": "广西工业学院",
@@ -7,10 +7,18 @@
     "collegeDirectory": "https://www.gxtu.edu.cn/jxjg/list.htm",
     "programsPage": "https://www.gxtu.edu.cn/2026/0816/c70a101/page.htm"
   },
-  "verifiedAt": "2026-12-18",
-  "note": "学院与专业名称按学校官网当前公示核对。年级、语种、班级/教学班以及各学期数据是否完整，仍需教务确认；本文件暂不用于直接生成学生端选项。",
   "grades": [
     "2026"
+  ],
+  "terms": [
+    {
+      "id": 1,
+      "name": "上学期"
+    },
+    {
+      "id": 2,
+      "name": "下学期"
+    }
   ],
   "colleges": [
     {
@@ -23,6 +31,33 @@
           "name": "机械工程",
           "exportNames": [
             "机械工程"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "1",
+              "name": "1班"
+            },
+            {
+              "id": "2",
+              "name": "2班"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         }
       ]
@@ -37,6 +72,29 @@
           "name": "电子信息科学与技术",
           "exportNames": [
             "电子信息科学与技术"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         },
         {
@@ -44,6 +102,29 @@
           "name": "电信工程及管理",
           "exportNames": [
             "电信工程与管理"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         }
       ]
@@ -58,6 +139,29 @@
           "name": "计算机科学与技术",
           "exportNames": [
             "计算机科学与技术"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         },
         {
@@ -65,6 +169,29 @@
           "name": "网络工程",
           "exportNames": [
             "网络工程"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         },
         {
@@ -72,6 +199,29 @@
           "name": "数字媒体技术",
           "exportNames": [
             "数字媒体技术"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         }
       ]
@@ -86,6 +236,29 @@
           "name": "工业设计",
           "exportNames": [
             "工业设计"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         }
       ]
@@ -100,6 +273,29 @@
           "name": "大数据管理与应用",
           "exportNames": [
             "大数据管理与应用"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         },
         {
@@ -107,9 +303,34 @@
           "name": "物流管理",
           "exportNames": [
             "物流管理"
+          ],
+          "languages": [
+            {
+              "id": "en",
+              "name": "英语"
+            },
+            {
+              "id": "jp",
+              "name": "日语"
+            }
+          ],
+          "classes": [
+            {
+              "id": "default",
+              "name": "默认"
+            }
+          ],
+          "grades": [
+            "2026"
+          ],
+          "terms": [
+            1,
+            2
           ]
         }
       ]
     }
-  ]
+  ],
+  "verifiedAt": "2026-12-18",
+  "note": "学院与专业名称按学校官网核对；2026级数据。机械工程分1/2班，其他专业默认一个班；9个专业均提供英语/日语；2027级暂未提供。"
 }

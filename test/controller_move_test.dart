@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../lib/app_controller.dart';
-import '../lib/credential_vault.dart';
 import '../lib/imported_source.dart';
 import '../lib/storage.dart';
 

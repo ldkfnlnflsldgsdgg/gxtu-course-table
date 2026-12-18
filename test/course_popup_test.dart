@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../lib/app_controller.dart';
-import '../lib/models.dart';
 import '../lib/ui/frame_stats.dart';
 import '../lib/ui/week_screen.dart';
 import 'schedule_overlays_test.dart' as fixtures;

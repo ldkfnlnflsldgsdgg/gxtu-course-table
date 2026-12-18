@@ -8,8 +8,8 @@ class AppMeta {
   /// user had installed: a 3.1.5 build still said 3.1.4 and kept offering
   /// itself as an update forever. [applyPackageInfo] fills them in during
   /// bootstrap; the fallbacks only cover a package_info failure.
-  static String version = '3.5.0';
-  static int build = 61;
+  static String version = '3.6.0';
+  static int build = 62;
 
   static void applyPackageInfo({
     required String version,
@@ -20,11 +20,21 @@ class AppMeta {
     if (parsed != null && parsed > 0) AppMeta.build = parsed;
   }
 
-  static const owner = 'chengxixian';
-  static const repo = 'course-table';
+  static const owner = 'ldkfnlnflsldgsdgg';
+  static const repo = 'gxtu-course-table';
+
+  /// Fixed public release locations. The app reads the small manifest from
+  /// here and downloads only the selected combination, so adding a new
+  /// timetable release does not require rebuilding the APK.
   static const defaultTimetableManifestUrl = String.fromEnvironment(
     'TIMETABLE_MANIFEST_URL',
   );
+  static const defaultTimetableManifestUrls = <String>[
+    'https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json',
+    'https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/timetable/manifest.json',
+    'https://fastly.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/timetable/manifest.json',
+    'https://ghproxy.net/https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/timetable/manifest.json',
+  ];
   static const githubUrl = 'https://github.com/$owner/$repo';
   static const flowUploadUrl = String.fromEnvironment(
     'FLOW_UPLOAD_URL',

@@ -7,6 +7,7 @@ import 'imported_source.dart';
 import 'models.dart';
 import 'manual_course.dart';
 import 'parser.dart';
+import 'timetable_catalog.dart';
 
 class AppStorage {
   static const _rawKey = 'raw_scrape';
@@ -235,5 +236,105 @@ class AppStorage {
     await prefs.remove('remote_timetable_revision');
     await prefs.remove('remote_timetable_published_at');
     await prefs.remove('remote_timetable_checked_at');
+  }
+
+  // ---------------------------------------------------------------------
+  // v2 timetable catalog / per-combination version cache.
+  // ---------------------------------------------------------------------
+
+  static const _ttSelectionKey = 'tt_v2_selection';
+  static const _ttCatalogKey = 'tt_v2_catalog';
+  static const _ttCheckedAtKey = 'tt_v2_checked_at';
+  static const _ttManifestRevisionKey = 'tt_v2_manifest_revision';
+  static const _ttSuspendedKey = 'tt_v2_suspended';
+  static const _ttActivePrefix = 'tt_v2_active_';
+  static const _ttPinnedPrefix = 'tt_v2_pinned_';
+  static const _ttVersionsPrefix = 'tt_v2_versions_';
+
+  String? get timetableSelectionJson => prefs.getString(_ttSelectionKey);
+
+  Future<void> setTimetableSelectionJson(String json) async =>
+      prefs.setString(_ttSelectionKey, json);
+
+  Future<void> clearTimetableSelection() async =>
+      prefs.remove(_ttSelectionKey);
+
+  String? get timetableCatalogJson => prefs.getString(_ttCatalogKey);
+
+  Future<void> setTimetableCatalogJson(String json) async =>
+      prefs.setString(_ttCatalogKey, json);
+
+  DateTime? get timetableCheckedAt {
+    final text = prefs.getString(_ttCheckedAtKey);
+    return text == null ? null : DateTime.tryParse(text);
+  }
+
+  Future<void> setTimetableCheckedAt(DateTime value) async =>
+      prefs.setString(_ttCheckedAtKey, value.toIso8601String());
+
+  String? get timetableManifestRevision =>
+      prefs.getString(_ttManifestRevisionKey);
+
+  Future<void> setTimetableManifestRevision(String value) async =>
+      prefs.setString(_ttManifestRevisionKey, value);
+
+  bool get timetableSuspended => prefs.getBool(_ttSuspendedKey) ?? false;
+
+  Future<void> setTimetableSuspended(bool value) async =>
+      prefs.setBool(_ttSuspendedKey, value);
+
+  String? activeVersion(String comboKey) =>
+      prefs.getString('$_ttActivePrefix$comboKey');
+
+  Future<void> setActiveVersion(String comboKey, String revision) async =>
+      prefs.setString('$_ttActivePrefix$comboKey', revision);
+
+  bool pinnedVersion(String comboKey) =>
+      prefs.getBool('$_ttPinnedPrefix$comboKey') ?? false;
+
+  Future<void> setPinnedVersion(String comboKey, bool value) async =>
+      prefs.setBool('$_ttPinnedPrefix$comboKey', value);
+
+  List<StoredTimetableVersion> loadTimetableVersions(String comboKey) {
+    final text = prefs.getString('$_ttVersionsPrefix$comboKey');
+    if (text == null || text.isEmpty) return const [];
+    try {
+      final list = jsonDecode(text);
+      if (list is! List) return const [];
+      return list
+          .whereType<Map>()
+          .map(
+            (m) => StoredTimetableVersion.fromJson(
+              m.cast<String, dynamic>(),
+            ),
+          )
+          .where((v) => v.revision.isNotEmpty && v.dataJson.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> saveTimetableVersions(
+    String comboKey,
+    List<StoredTimetableVersion> versions,
+  ) async {
+    await prefs.setString(
+      '$_ttVersionsPrefix$comboKey',
+      jsonEncode(versions.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<void> removeTimetableVersion(String comboKey, String revision) async {
+    final versions = loadTimetableVersions(comboKey)
+        .where((v) => v.revision != revision)
+        .toList();
+    await saveTimetableVersions(comboKey, versions);
+  }
+
+  Future<void> clearTimetableSelectionState() async {
+    await prefs.remove(_ttSelectionKey);
+    await prefs.remove(_ttCheckedAtKey);
+    await prefs.remove(_ttManifestRevisionKey);
   }
 }

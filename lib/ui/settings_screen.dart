@@ -11,16 +11,16 @@ import '../calendar_export.dart';
 import '../google_calendar_import.dart';
 import '../models.dart';
 import 'components.dart';
-import 'ai_settings_section.dart';
 import '../pixel_icons.dart';
 import '../ui_theme.dart';
 import 'about_screen.dart';
 import 'import_web_screen.dart';
 import 'import_file_screen.dart';
 import '../imported_source.dart';
-import '../schools.dart';
 import '../school_registry.dart';
 import '../flow_upload_service.dart';
+import '../timetable_catalog.dart';
+import 'timetable_selection_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppController controller;
@@ -34,7 +34,6 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final schedule = controller.schedule;
-    final profile = schedule?.student;
     final scheme = Theme.of(context).colorScheme;
     final settings = controller.settings;
     final imported = controller.usingImportedSource
@@ -42,18 +41,13 @@ class SettingsScreen extends StatelessWidget {
         : null;
     final isFileImport =
         (Uri.tryParse(imported?.url ?? '')?.host ?? '') == 'local.import';
-    final sourceLabel = controller.usingPresetSemesters
-        ? (controller.usingRemoteTimetable ? '在线课表' : '内置课表')
-        : (!controller.usingImportedSource
-              ? '教务管理系统'
-              : (isFileImport ? '文件导入' : '网页导入'));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
       children: [
         PageHeader(
           kicker: '偏好与数据',
           title: '设置',
-          subtitle: '管理同步、桌面小组件与 Google 日历。',
+          subtitle: '管理课表选择、在线更新、桌面小组件与日历。',
           actions: [
             FilledButton.icon(
               onPressed: controller.syncing ? null : () => _sync(context),
@@ -70,167 +64,45 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          kicker: 'ACCOUNT',
+          kicker: 'MY TIMETABLE',
+          title: '我的课表',
+          subtitle: '首次进入时按学院 → 专业 → 年级 → 语种选择；课表页左上角只切换上/下学期。',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      (profile?.name.isNotEmpty ?? false)
-                          ? profile!.name.substring(0, 1)
-                          : '同',
-                      style: TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          profile?.name ?? '同学',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          [
-                            profile?.className,
-                            profile?.college,
-                          ].where((e) => e != null && e.isNotEmpty).join(' · '),
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          '学号 ${profile?.id ?? '—'}',
-                          style: TextStyle(fontSize: 9, color: scheme.outline),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: controller.credentialsSaved
-                          ? scheme.primaryContainer
-                          : scheme.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          controller.credentialsSaved
-                              ? PixelIcons.check
-                              : PixelIcons.warning_amber_rounded,
-                          size: 11,
-                          color: controller.credentialsSaved
-                              ? scheme.onPrimaryContainer
-                              : scheme.onTertiaryContainer,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          controller.credentialsSaved ? '已连接' : '待登录',
-                          style: TextStyle(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w600,
-                            color: controller.credentialsSaved
-                                ? scheme.onPrimaryContainer
-                                : scheme.onTertiaryContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _Fact(
-                        label: '上次同步',
-                        value: formatLastSync(controller.lastSync),
-                      ),
-                    ),
-                    Expanded(
-                      child: _Fact(label: '数据来源', value: sourceLabel),
-                    ),
-                    Expanded(
-                      child: _Fact(
-                        label: '当前课表',
-                        value: controller.usingPresetSemesters
-                            ? controller.currentPresetLabel
-                            : (schedule?.semester.name ?? '—'),
-                      ),
-                    ),
-                  ],
+              Text(
+                controller.currentSelectionLabel,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
                 ),
               ),
-              if (controller.error != null) ...[
-                const SizedBox(height: 9),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: scheme.errorContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '同步失败：${controller.error}',
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      color: scheme.onErrorContainer,
-                    ),
-                  ),
+              const SizedBox(height: 4),
+              Text(
+                controller.catalog.terms.isEmpty
+                    ? '暂无配置'
+                    : '数据来自学校官网核对的学院/专业配置；组合不存在时会明确提示。',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  height: 1.5,
+                  color: scheme.onSurfaceVariant,
                 ),
-              ],
+              ),
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: onLogin,
-                    icon: Icon(PixelIcons.lock_outline, size: 16),
-                    label: Text(controller.credentialsSaved ? '修改登录信息' : '登录'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => launchUrl(
-                      Uri.parse('https://mwx.hsu.edu.cn/zhxy/home'),
-                      mode: LaunchMode.externalApplication,
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => TimetableSelectionScreen(
+                        controller: controller,
+                      ),
                     ),
-                    icon: Icon(PixelIcons.open_in_new, size: 15),
-                    label: const Text('打开信息门户'),
                   ),
-                ],
+                  icon: const Icon(Icons.tune, size: 17),
+                  label: const Text('修改学院 / 专业 / 年级 / 语种 / 班级'),
+                ),
               ),
             ],
           ),
@@ -239,7 +111,7 @@ class SettingsScreen extends StatelessWidget {
         SectionCard(
           kicker: 'DATA',
           title: '课程数据',
-          subtitle: '清空本机保存的课表、导入源和小组件显示；不会删除登录账号。',
+          subtitle: '清空本机保存的课表、课表选择和小组件显示。',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -250,7 +122,7 @@ class SettingsScreen extends StatelessWidget {
                           : '当前来源：内置 2026-2027 学年上、下两学期课表')
                     : controller.usingImportedSource
                     ? (isFileImport ? '当前来源：本地文件导入' : '当前来源：网页导入（未适配高校）')
-                    : '当前来源：黄山学院门户',
+                    : '当前来源：本机已有课表',
                 style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 8),
@@ -262,7 +134,7 @@ class SettingsScreen extends StatelessWidget {
                       await controller.useNativeSource();
                     },
                     icon: const Icon(Icons.restore, size: 17),
-                    label: const Text('恢复黄山学院原生课表'),
+                    label: const Text('恢复课表选择'),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -296,157 +168,9 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SectionCard(
-          kicker: 'ADAPTED',
-          title: '已适配高校',
-          subtitle: '点击学校名称直接进入对应登录页；黄山学院保留原生同步。',
-          child: ValueListenableBuilder<List<SchoolPreset>>(
-            valueListenable: SchoolRegistry.schools,
-            builder: (_, list, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '已适配 ${list.length} 所高校',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: '搜索高校',
-                      onPressed: () => _searchSchool(context),
-                      icon: Icon(PixelIcons.search, size: 19),
-                    ),
-                  ],
-                ),
-                for (final school in list.take(8))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: scheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.school_outlined,
-                        size: 20,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                    title: Text(
-                      school.name,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      school.note,
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    trailing: Icon(PixelIcons.chevron_right, size: 18),
-                    onTap: () => school.native
-                        ? onLogin()
-                        : _importWeb(
-                            context,
-                            initialUrl: school.loginUrl,
-                            schoolName: school.name,
-                            schoolType: school.type,
-                          ),
-                  ),
-                if (list.length > 8)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => _searchSchool(context),
-                      icon: const Icon(Icons.search, size: 16),
-                      label: Text('搜索全部 ${list.length} 所高校'),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        SectionCard(
-          kicker: 'UNADAPTED',
-          title: '未适配高校导入',
-          subtitle: '适用于课表有网页版的学校：记录你的登录与操作流程，导入成功后询问是否上传。',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _importWeb(context, allowFlowUpload: true),
-                  icon: Icon(PixelIcons.open_in_new, size: 18),
-                  label: const Text('打开空白网页开始导入'),
-                ),
-              ),
-              const SizedBox(height: 6),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _uploadExistingFlow(context),
-                  icon: const Icon(Icons.cloud_upload_outlined, size: 17),
-                  label: const Text('上传已导入流程（无需重新导入）'),
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                '不会记录账号密码；只保存页面地址、操作路径与登录 Cookie。上传需要配置中转接口，GitHub 不允许匿名写入。',
-                style: TextStyle(
-                  fontSize: 9,
-                  height: 1.5,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        SectionCard(
-          kicker: 'FILE IMPORT',
-          title: '文件导入课表',
-          subtitle: '从 ICS、CSV、Excel、PDF、纯文本导入；Excel/PDF 先提取文字，再由 AI 解析。',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _importFile(context),
-                  icon: const Icon(Icons.upload_file_outlined, size: 18),
-                  label: const Text('选择文件或粘贴文本'),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '扫描版 PDF 无法提取文字；文件本身不上传，只发送提取后的文本。',
-                style: TextStyle(
-                  fontSize: 9,
-                  height: 1.5,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        const AiSettingsSection(),
-        const SizedBox(height: 12),
-        SectionCard(
           kicker: 'AUTOMATION',
-          title: '自动同步',
-          subtitle: '在线课表在打开或回到应用时检查更新；教务系统用户继续按设定时间自动同步。',
+          title: '自动检查更新',
+          subtitle: '课表在打开或回到应用时自动检查更新；有新版本时只下载当前选择的组合。',
           child: Column(
             children: [
               SettingRow(
@@ -938,7 +662,7 @@ class SettingsScreen extends StatelessWidget {
           e is HandshakeException || e is SocketException || e is HttpException;
       final issueUrl = Uri.https(
         'github.com',
-        '/chengxixian/course-table/issues/new',
+        '/ldkfnlnflsldgsdgg/gxtu-course-table/issues/new',
         {
           'title': '新增高校导入流程：$actualName',
           'body': '学校：$actualName\n课表网址：${source.url}\n\n由课程表 App 提交。',
@@ -1312,7 +1036,9 @@ class _TimetableUpdateCardState extends State<_TimetableUpdateCard> {
   @override
   void initState() {
     super.initState();
-    _url = TextEditingController(text: controller.timetableManifestUrl);
+    _url = TextEditingController(
+      text: controller.settings.timetableManifestUrl,
+    );
   }
 
   @override
@@ -1341,8 +1067,9 @@ class _TimetableUpdateCardState extends State<_TimetableUpdateCard> {
     );
     if (!mounted) return true;
     if (announce) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('课表更新地址已保存')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('自定义更新地址已保存；留空时使用固定仓库地址')),
+      );
     }
     return true;
   }
@@ -1354,134 +1081,344 @@ class _TimetableUpdateCardState extends State<_TimetableUpdateCard> {
     if (!mounted) return;
     final message =
         controller.error ??
+        controller.timetableNotice ??
         (controller.remoteTimetableRevision == null
-            ? '尚未获取远程课表，继续使用内置课表'
+            ? '当前继续使用内置课表'
             : '课表检查完成，当前版本 ${controller.remoteTimetableRevision}');
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _use(String revision) async {
+    await controller.activateTimetableVersion(revision);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          revision == 'bundled' ? '已切回内置课表' : '已切换到版本 $revision',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _delete(StoredTimetableVersion version) async {
+    final active = controller.activeTimetableRevision == version.revision;
+    if (active) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('删除当前正在使用的版本？'),
+          content: Text(
+            '将删除版本 ${version.revision}，并自动切回内置课表。之后仍可重新检查更新下载最新版。',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('删除并切回内置'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await controller.deleteTimetableVersion(version.revision);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('已删除版本 ${version.revision}')),
+    );
+  }
+
+  Widget _versionTile({
+    required String title,
+    required String subtitle,
+    required bool active,
+    required VoidCallback? onUse,
+    VoidCallback? onDelete,
+    bool builtin = false,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: active
+            ? scheme.primaryContainer.withValues(alpha: 0.55)
+            : scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: active ? scheme.primary : scheme.outlineVariant,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            active ? Icons.check_circle : Icons.history,
+            size: 18,
+            color: active ? scheme.primary : scheme.outline,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (active)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '当前',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onPrimary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9,
+                    height: 1.4,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                if (!builtin || !active) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 2,
+                    children: [
+                      if (!active)
+                        TextButton(
+                          onPressed: onUse,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 28),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('使用此版本'),
+                        ),
+                      if (onDelete != null)
+                        TextButton.icon(
+                          onPressed: onDelete,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 28),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            foregroundColor: scheme.error,
+                          ),
+                          icon: const Icon(Icons.delete_outline, size: 14),
+                          label: const Text('删除'),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final controller = widget.controller;
-    final available = controller.usingPresetSemesters;
+    final selection = controller.selection;
+    final active = controller.activeTimetableRevision;
+    final pinned = controller.currentSelectionPinned;
+    final versions = controller.currentRemoteVersions;
     final revision = controller.remoteTimetableRevision;
     final checkedAt = controller.remoteTimetableCheckedAt;
     final publishedAt = controller.remoteTimetablePublishedAt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '更新地址（manifest.json）',
-          style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 5),
-        TextField(
-          controller: _url,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          enableSuggestions: false,
-          maxLines: 2,
-          minLines: 1,
-          style: const TextStyle(fontSize: 11),
-          decoration: InputDecoration(
-            hintText: 'https://你的域名/timetable/manifest.json',
-            isDense: true,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (!available) ...[
+        if (selection == null) ...[
           Text(
-            '当前不是内置/在线课表模式。请先在课表页切换到“学期/班级/外语”课表，再检查更新。',
+            '还没有选择课表，请先在上方“我的课表”里选择学院、专业、年级和语种。',
             style: TextStyle(
               fontSize: 9.5,
               height: 1.5,
               color: scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
-        ],
-        if (controller.remoteTimetableSuspended) ...[
+        ] else ...[
           Text(
-            '自动更新已暂停；点击“检查更新”可重新启用。',
+            '当前组合：${controller.currentSelectionLabel}',
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '固定地址：${controller.timetableManifestUrl}',
             style: TextStyle(
-              fontSize: 9.5,
-              height: 1.5,
-              color: scheme.onTertiaryContainer,
+              fontSize: 9,
+              height: 1.4,
+              color: scheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
-        ],
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.tonalIcon(
-                onPressed: controller.syncing || !available ? null : _check,
-                icon: controller.syncing
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.cloud_download_outlined, size: 17),
-                label: Text(controller.syncing ? '检查中…' : '检查更新'),
-              ),
+          TextField(
+            controller: _url,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            enableSuggestions: false,
+            maxLines: 2,
+            minLines: 1,
+            style: const TextStyle(fontSize: 11),
+            decoration: const InputDecoration(
+              labelText: '自定义更新地址（留空使用固定仓库地址）',
+              hintText: 'https://…/timetable/manifest.json',
+              isDense: true,
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: controller.syncing ? null : () => _saveUrl(),
-                icon: const Icon(Icons.save_outlined, size: 17),
-                label: const Text('保存地址'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: scheme.outlineVariant),
           ),
-          child: Wrap(
-            spacing: 18,
-            runSpacing: 8,
+          const SizedBox(height: 8),
+          Row(
             children: [
-              _Fact(
-                label: '课表来源',
-                value: controller.usingRemoteTimetable ? '在线更新' : '内置文件',
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: controller.syncing ? null : _check,
+                  icon: controller.syncing
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.cloud_download_outlined, size: 17),
+                  label: Text(controller.syncing ? '检查中…' : '检查更新'),
+                ),
               ),
-              _Fact(label: '课表版本', value: revision ?? '内置默认'),
-              _Fact(
-                label: '发布时间',
-                value: publishedAt == null ? '—' : formatLastSync(publishedAt),
-              ),
-              _Fact(
-                label: '上次检查',
-                value: checkedAt == null ? '—' : formatLastSync(checkedAt),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: controller.syncing ? null : () => _saveUrl(),
+                  icon: const Icon(Icons.save_outlined, size: 17),
+                  label: const Text('保存地址'),
+                ),
               ),
             ],
           ),
-        ),
-        if (controller.usingRemoteTimetable) ...[
-          const SizedBox(height: 6),
-          TextButton.icon(
-            onPressed: controller.syncing
-                ? null
-                : () async {
-                    await controller.restoreBundledTimetable();
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('已恢复内置课表')));
-                  },
-            icon: const Icon(Icons.restore, size: 16),
-            label: const Text('恢复内置课表'),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Wrap(
+              spacing: 18,
+              runSpacing: 8,
+              children: [
+                _Fact(
+                  label: '当前版本',
+                  value: revision ?? '内置课表',
+                ),
+                _Fact(
+                  label: '发布时间',
+                  value: publishedAt == null
+                      ? '—'
+                      : formatLastSync(publishedAt),
+                ),
+                _Fact(
+                  label: '上次检查',
+                  value: checkedAt == null
+                      ? '—'
+                      : formatLastSync(checkedAt),
+                ),
+                _Fact(
+                  label: '自动切换',
+                  value: pinned ? '已固定当前版本' : '自动使用最新版',
+                ),
+              ],
+            ),
           ),
+          if (controller.timetableNotice != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              controller.timetableNotice!,
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.5,
+                color: scheme.tertiary,
+              ),
+            ),
+          ],
+          if (controller.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              controller.error!,
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.5,
+                color: scheme.error,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            '课表版本',
+            style: TextStyle(
+              fontSize: 9,
+              letterSpacing: 1.2,
+              color: scheme.primary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          _versionTile(
+            title: '内置课表',
+            subtitle: 'App 自带 · 所有学院/专业/语种均可离线使用',
+            active: active == 'bundled',
+            builtin: true,
+            onUse: () => _use('bundled'),
+          ),
+          for (final version in versions.reversed)
+            _versionTile(
+              title: '在线版本 ${version.revision}',
+              subtitle:
+                  '${formatLastSync(version.publishedAt)} 发布${version.notes.isEmpty ? '' : ' · ${version.notes}'}',
+              active: active == version.revision,
+              onUse: () => _use(version.revision),
+              onDelete: () => _delete(version),
+            ),
+          if (versions.isEmpty)
+            Text(
+              '还没有下载过在线版本，当前使用内置课表。',
+              style: TextStyle(
+                fontSize: 9,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
         ],
       ],
     );

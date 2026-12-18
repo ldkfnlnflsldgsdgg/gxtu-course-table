@@ -9,8 +9,8 @@ class AcknowledgementsService {
 
   static Future<List<String>> _fetch() async {
     const urls = [
-      'https://cdn.jsdelivr.net/gh/chengxixian/course-table@main/acknowledgements.json',
-      'https://raw.githubusercontent.com/chengxixian/course-table/main/acknowledgements.json',
+      'https://cdn.jsdelivr.net/gh/ldkfnlnflsldgsdgg/gxtu-course-table@main/acknowledgements.json',
+      'https://raw.githubusercontent.com/ldkfnlnflsldgsdgg/gxtu-course-table/main/acknowledgements.json',
     ];
     for (final url in urls) {
       final client = HttpClient();
