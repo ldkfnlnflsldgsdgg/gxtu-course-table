@@ -1,7 +1,7 @@
 {
   "version": "1.0.1",
   "build": 65,
-  "notes": "正式版 V1.0.1（版本号 1.0.1，versionCode 65）\n\n- 重新设计应用图标：使用广西工业学院官方题写校名，搭配蓝色底与日历/课表图形。\n- 内置课表为真实课表 revision 2026-12-18-r5；在线测试版本 revision 2026-12-19-r6 为虚拟课表（仅机械工程 1 班英语上/下学期），用于测试课表更新。\n- 课表更新地址固定，后续更新课表不需要重新安装 APK。",
+  "notes": "正式版 V1.0.1（版本号 1.0.1，versionCode 65）\n\n- 重新设计应用图标：使用广西工业学院官方题写校名，搭配蓝色底与日历/课表图形。\n- 内置课表为真实课表 revision 2026-12-18-r5；在线课表已恢复真实数据 revision 2026-12-19-r7，虚拟测试课表 revision 2026-12-19-r6 已删除。\n- 课表更新地址固定，后续更新课表不需要重新安装 APK。",
   "apk": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/download/v1.0.1/course-table.apk",
   "page": "https://github.com/ldkfnlnflsldgsdgg/gxtu-course-table/releases/tag/v1.0.1"
 }
