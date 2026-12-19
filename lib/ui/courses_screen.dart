@@ -108,7 +108,7 @@ class _CourseCard extends StatelessWidget {
                 Container(
                   width: 38, height: 38,
                   decoration: BoxDecoration(color: palette.container, borderRadius: BorderRadius.circular(12)),
-                  child: Icon(courseIcon(course.colorIndex), color: palette.ink, size: 19),
+                  child: Icon(courseIcon(course.name, course.colorIndex), color: palette.ink, size: 19),
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

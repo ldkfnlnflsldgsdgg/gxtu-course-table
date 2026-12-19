@@ -133,7 +133,7 @@ class _TodayNextCard extends StatelessWidget {
           Container(
             width: 38, height: 38,
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-            child: Icon(courseIcon(schedule.courseById(m.courseId)?.colorIndex ?? 0), color: Colors.white, size: 20),
+            child: Icon(courseIcon(m.courseName, schedule.courseById(m.courseId)?.colorIndex ?? 0), color: Colors.white, size: 20),
           ),
         ]),
         const SizedBox(height: 8),
@@ -275,5 +275,4 @@ int _classMinutes(List<Meeting> classes, String mode) {
   }
   return total;
 }
-
 

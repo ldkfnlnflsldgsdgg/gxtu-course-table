@@ -45,18 +45,83 @@ class CoursePalette {
   }
 }
 
-IconData courseIcon(int index) {
+IconData courseIcon(String courseName, [int fallbackIndex = 0]) {
+  final name = courseName.replaceAll(RegExp(r'\s+'), '');
+  bool has(List<String> words) => words.any(name.contains);
+
+  // Language courses.
+  if (has(['英语', '日语', '外语'])) {
+    return PixelIcons.translate_outlined;
+  }
+  if (has(['体育'])) return PixelIcons.sports_tennis_outlined;
+  if (has(['军事'])) return PixelIcons.flag_outlined;
+  if (has(['国家安全', '安全教育'])) return PixelIcons.shield_outlined;
+  if (has(['心理', '健康'])) return PixelIcons.favorite_border;
+  if (has(['音乐', '声乐'])) return PixelIcons.music_note_outlined;
+  if (has(['摄影', '摄像'])) return PixelIcons.camera_alt_outlined;
+
+  // Mathematics.
+  if (has(['数学', '代数', '统计', '概率'])) {
+    return PixelIcons.calculate_outlined;
+  }
+
+  // Programming and computing.
+  if (has(['程序设计', '编程', 'C语言', 'C++', 'Python', '代码'])) {
+    return PixelIcons.code;
+  }
+  if (has(['大数据'])) return PixelIcons.bar_chart;
+  if (has(['人工智能', '计算思维'])) return PixelIcons.smart_toy_outlined;
+
+  // Design and creative courses.
+  if (has(['设计', '造型', '表达', '美术', '创意', 'AI辅助'])) {
+    return PixelIcons.design_services_outlined;
+  }
+
+  // Engineering drawing / engineering practice.
+  if (has(['工程图', '制图', '绘图'])) return PixelIcons.architecture_outlined;
+  if (has(['机械', '工程训练', '工程力学', '制造', '机电'])) {
+    return PixelIcons.factory_outlined;
+  }
+  if (has(['计算机', '软件', '网络', '算法', '数字媒体', '数据'])) {
+    return PixelIcons.computer_outlined;
+  }
+
+  // Natural science.
+  if (has(['物理', '化学', '电路', '电子', '科学'])) {
+    return PixelIcons.science_outlined;
+  }
+
+  // Business, logistics and management.
+  if (has(['物流', '配送', '供应链'])) {
+    return PixelIcons.local_shipping_outlined;
+  }
+  if (has(['经济学', '经济', '统计'])) return PixelIcons.bar_chart;
+  if (has(['管理', '商务', '会计', '营销'])) {
+    return PixelIcons.work_outline;
+  }
+
+  // Humanities and general education.
+  if (has(['思想道德', '法治', '形势与政策', '政治', '法律'])) {
+    return PixelIcons.balance_outlined;
+  }
+  if (has(['历史', '史', '概论', '导论', '研讨', '入学教育', '教育', '纲要'])) {
+    return PixelIcons.menu_book_outlined;
+  }
+  if (has(['文化', '地理', '地域'])) return PixelIcons.public;
+
+  // Unknown course: use the course color slot, but do not accidentally show
+  // the sports icon for an English or maths course.
   final icons = [
     PixelIcons.calculate_outlined,
     PixelIcons.architecture_outlined,
-    PixelIcons.sports_tennis_outlined,
     PixelIcons.computer_outlined,
     PixelIcons.precision_manufacturing_outlined,
     PixelIcons.translate_outlined,
-    PixelIcons.balance_outlined,
+    PixelIcons.menu_book_outlined,
     PixelIcons.explore_outlined,
+    PixelIcons.auto_awesome,
   ];
-  return icons[index % icons.length];
+  return icons[fallbackIndex % icons.length];
 }
 
 class CourseBlock extends StatelessWidget {
@@ -344,7 +409,7 @@ class CourseDetailSheet extends StatelessWidget {
           Container(
             width: 48, height: 48,
             decoration: BoxDecoration(color: palette.container, borderRadius: BorderRadius.circular(15), border: Border(left: BorderSide(color: palette.accent, width: 4))),
-            child: Icon(courseIcon(course.colorIndex), color: palette.ink, size: 23),
+            child: Icon(courseIcon(course.name, course.colorIndex), color: palette.ink, size: 23),
           ),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -705,5 +770,3 @@ class _CountdownTickerState extends State<CountdownTicker> {
   @override
   Widget build(BuildContext context) => widget.builder(context, DateTime.now());
 }
-
-
