@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +86,7 @@ void main() {
         majorId: 'mechanical-engineering',
         grade: '2026',
         language: 'en',
-        classId: '1',
+        classId: '2',
       );
       expect(controller.usingPresetSemesters, isTrue);
       expect(controller.usingRemoteTimetable, isFalse);
