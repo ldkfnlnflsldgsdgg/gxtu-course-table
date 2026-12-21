@@ -7,17 +7,17 @@
   "files": [
     {
       "file": "2026-2027-1/mechanical-engineering.xls",
-      "sourceFile": "下载 (8).xls",
+      "sourceFile": "下载 (1).xls",
       "term": "upper",
       "major": "mechanical-engineering",
-      "dataRows": 179
+      "dataRows": 183
     },
     {
       "file": "2026-2027-2/mechanical-engineering.xls",
-      "sourceFile": "下载 (7).xls",
+      "sourceFile": "下载 (2).xls",
       "term": "lower",
       "major": "mechanical-engineering",
-      "dataRows": 210
+      "dataRows": 238
     },
     {
       "file": "2026-2027-1/electronic-information-science.xls",
@@ -133,8 +133,8 @@
     }
   ],
   "notes": [
-    "下载 (7).xls 与下载 (9).xls 内容相同，均为机械工程下学期，仅保留一份。",
-    "下载 (1).xls 与下载 (8).xls 均为机械工程上学期；实际采用下载 (8).xls。",
+    "2026-12-21 机械工程导出更新：上学期采用下载 (1).xls、下学期采用下载 (2).xls；旧版 下载 (8).xls / 下载 (7).xls 已备份。",
+    "2026-12-21 更新内容：上学期《新生项目式研讨课》（2610075/2610076）第17–19周安排调整并补充教室 YTS306；下学期仅《体育2》周次调整，体育2不计入机械工程课表；其余课程未变。",
     "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。",
     "部分专业导出缺少《军事理论》/《军事技能》；按教学班覆盖专业和已选人数补齐，同一教学班使用原课程序号。",
     "《军事理论》两个教学班 2610122（刘俊杰）/ 2610123（石寒冬）覆盖计算机科学与技术、网络工程、数字媒体技术、工业设计；按课程序号小=1班拆分。",

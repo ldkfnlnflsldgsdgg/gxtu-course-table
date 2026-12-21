@@ -159,8 +159,8 @@ LANGUAGES = [
 # Original download names kept for the export manifest. The files themselves
 # were copied to data/exports/<term>/<major-id>.xls.
 SOURCE_FILES = {
-    ("mechanical-engineering", 1): "下载 (8).xls",
-    ("mechanical-engineering", 2): "下载 (7).xls",
+    ("mechanical-engineering", 1): "下载 (1).xls",
+    ("mechanical-engineering", 2): "下载 (2).xls",
     ("electronic-information-science", 1): "下载 (3).xls",
     ("electronic-information-science", 2): "下载 (4).xls",
     ("telecom-engineering-management", 1): "下载 (5).xls",
@@ -706,8 +706,8 @@ def main():
         "note": "重新逐学院逐专业导出的2026级课表。下学期按当前导出使用；2027级暂未提供。",
         "files": [],
         "notes": [
-            "下载 (7).xls 与下载 (9).xls 内容相同，均为机械工程下学期，仅保留一份。",
-            "下载 (1).xls 与下载 (8).xls 均为机械工程上学期；实际采用下载 (8).xls。",
+            "2026-12-21 机械工程导出更新：上学期采用下载 (1).xls、下学期采用下载 (2).xls；旧版 下载 (8).xls / 下载 (7).xls 已备份。",
+            "2026-12-21 更新内容：上学期《新生项目式研讨课》（2610075/2610076）第17–19周安排调整并补充教室 YTS306；下学期仅《体育2》周次调整，体育2不计入机械工程课表；其余课程未变。",
             "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。",
             "部分专业导出缺少《军事理论》/《军事技能》；按教学班覆盖专业和已选人数补齐，同一教学班使用原课程序号。",
             "《军事理论》两个教学班 2610122（刘俊杰）/ 2610123（石寒冬）覆盖计算机科学与技术、网络工程、数字媒体技术、工业设计；按课程序号小=1班拆分。",
@@ -715,12 +715,7 @@ def main():
         ],
     }
     for (major_id, term), source in SOURCE_FILES.items():
-        if major_id == "mechanical-engineering" and term == 1:
-            chosen = "下载 (8).xls"
-        elif major_id == "mechanical-engineering" and term == 2:
-            chosen = "下载 (7).xls"
-        else:
-            chosen = source
+        chosen = source
         records = exports_by_major_term[(major_id, term)]
         export_manifest["files"].append(
             {
