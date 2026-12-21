@@ -78,7 +78,7 @@ void main() {
     expect(jpSchedule.courses.map((c) => c.name), isNot(contains('大学英语1')));
   });
 
-  test('all term-1 schedules have full military training in weeks 14-15', () {
+  test('term-1 schedules use the expected military training rule', () {
     final text = File('assets/preloaded_schedules.json').readAsStringSync();
     final data = jsonDecode(text) as Map<String, dynamic>;
     final entries = (data['schedules'] as List).cast<Map<String, dynamic>>();
@@ -104,6 +104,23 @@ void main() {
           .toSet();
       if (variant['term'] != 1) {
         expect(theoryTeachers, isEmpty, reason: label);
+        continue;
+      }
+
+      if (variant['majorId'] == 'mechanical-engineering') {
+        final military = kb
+            .where((item) => item['kcmc'] == '军事技能')
+            .toList();
+        expect(military, hasLength(2), reason: '$label military grid');
+        expect(
+          military
+              .map((item) =>
+                  '${item['xqj']}-${item['jc']}-${item['zcd']}')
+              .toSet(),
+          {'1-1-2-14-16', '7-9-10-14-16'},
+          reason: '$label military grid shape',
+        );
+        expect(theoryTeachers, hasLength(1), reason: '$label 军事理论 teachers');
         continue;
       }
 

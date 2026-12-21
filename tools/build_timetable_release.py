@@ -215,6 +215,12 @@ MILITARY_INHERITANCE = {
     "industrial-design": {"军事理论": "computer-science"},
 }
 
+# 2026-12-21: Mechanical Engineering's refreshed upper-term export already
+# contains the authoritative 军事技能 rows (weeks 14-16). Do not synthesize the
+# old 28-slot week-14/15 grid or trim other courses for that major. Other
+# majors keep the previous rule until their own exports are rechecked.
+EXPORT_MILITARY_SKILL_MAJORS = {"mechanical-engineering"}
+
 PERIODS = [
     {"jcmc": "1", "qssj": "08:25", "jssj": "09:10", "rsdmc": "上午"},
     {"jcmc": "2", "qssj": "09:20", "jssj": "10:05", "rsdmc": "上午"},
@@ -529,7 +535,7 @@ def main():
     )
     parser.add_argument(
         "--notes",
-        default="2026级上学期第14-15周第1-8节统一为军事技能；机械工程及计算机相关专业按教学班分1/2班；其他专业一个班；日语使用校级大学日语课程。",
+        default="2026-12-21 机械工程上学期按新导出《军事技能》记录更新（周一1-2、周日9-10，第14-16周）；其他专业沿用原规则。",
     )
     args = parser.parse_args()
     if not args.revision or "/" in args.revision or "\\" in args.revision:
@@ -606,7 +612,10 @@ def main():
                                 variant,
                                 college["name"],
                                 major["name"],
-                                add_military_training=(term == 1),
+                                add_military_training=(
+                                    term == 1
+                                    and major["id"] not in EXPORT_MILITARY_SKILL_MAJORS
+                                ),
                                 scraped_at=scraped_at,
                             )
                         )
@@ -711,7 +720,7 @@ def main():
             "其他专业导出中未出现大学日语课程，日语方向使用机械工程导出中的校级大学日语课程（2610115 / 2620074）。",
             "部分专业导出缺少《军事理论》/《军事技能》；按教学班覆盖专业和已选人数补齐，同一教学班使用原课程序号。",
             "《军事理论》两个教学班 2610122（刘俊杰）/ 2610123（石寒冬）覆盖计算机科学与技术、网络工程、数字媒体技术、工业设计；按课程序号小=1班拆分。",
-            "2026级上学期第14-15周周一至周日第1-8节统一为《军事技能》；原第14-15周第1-8节课程移除或裁剪到其他周，第9-10节保持不变。",
+            "机械工程 2026 级上学期以新导出《军事技能》记录为准：周一第1-2节、周日第9-10节，第14-16周；不再套用旧版第14-15周28时段规则。其他专业仍沿用旧规则。",
         ],
     }
     for (major_id, term), source in SOURCE_FILES.items():
