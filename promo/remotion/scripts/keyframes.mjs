@@ -10,7 +10,7 @@ import fs from "node:fs";
 
 const CHROME =
   process.env.REMOTION_BROWSER ??
-  "C:\\Users\\<user>\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe";
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 
 // 60fps delivery: authored frame × 2 keeps the same timestamps (4.0s, 10.0s, …)
 const FRAMES = [

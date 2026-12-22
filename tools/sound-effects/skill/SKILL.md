@@ -25,7 +25,7 @@ Reading the signals:
 ## Local notes (read before the first run)
 
 - **Python**: this machine has no system Python. Use the bundled runtime:
-  `C:\Users\<user>\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
+  `%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
 - **TLS**: `https://freesound.org/` (the search pages) rejects CPython's OpenSSL
   client with `SSLEOFError: UNEXPECTED_EOF_WHILE_READING`, and Windows
   PowerShell's `Invoke-WebRequest` fails the same way. `curl.exe` gets a normal

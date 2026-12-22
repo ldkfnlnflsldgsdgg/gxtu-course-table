@@ -14,7 +14,7 @@ const frames = (args[0]?.startsWith("Hsu") ? args.slice(1) : args).map(Number).f
 
 const CHROME =
   process.env.REMOTION_BROWSER ??
-  "C:\\Users\\<user>\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe";
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 
 const outDir = path.resolve("out/qa");
 fs.mkdirSync(outDir, {recursive: true});
