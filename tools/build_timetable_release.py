@@ -221,6 +221,26 @@ MILITARY_INHERITANCE = {
 # majors keep the previous rule until their own exports are rechecked.
 EXPORT_MILITARY_SKILL_MAJORS = {"mechanical-engineering"}
 
+# 2026-12-28 教师通知：机械工程 1/2 班第 17-18 周周四第 3-4 节补《高等数学A1》，
+# 教室 YTZ217（银滩校区综合楼 2 楼 217 室）。导出文件中尚无此条，按通知手工补录；
+# 若后续导出已包含同一条记录则自动跳过，避免重复。
+MANUAL_RECORD_ADDITIONS = {
+    ("mechanical-engineering", 1): [
+        {
+            "课程序号": "2610040",
+            "课程代码": "951002001",
+            "课程名称": "高等数学A1",
+            "星期": "4",
+            "节次": "2",
+            "开始周": "17",
+            "结束周": "18",
+            "教室": "YTZ217",
+            "教师": "狄勇婧",
+            "学分": "5",
+        }
+    ],
+}
+
 PERIODS = [
     {"jcmc": "1", "qssj": "08:25", "jssj": "09:10", "rsdmc": "上午"},
     {"jcmc": "2", "qssj": "09:20", "jssj": "10:05", "rsdmc": "上午"},
@@ -346,6 +366,26 @@ def augment_military_records(
             dict(r) for r in source if r.get("课程名称") == course_name
         )
     return list(records) + additions if additions else records
+
+
+def apply_manual_additions(major_id: str, term: int, records):
+    extras = MANUAL_RECORD_ADDITIONS.get((major_id, term), [])
+    if not extras:
+        return records
+
+    def key(record):
+        return tuple(
+            record.get(field, "")
+            for field in ("课程序号", "课程名称", "星期", "节次", "开始周", "结束周", "教室")
+        )
+
+    existing = {key(record) for record in records}
+    result = list(records)
+    for extra in extras:
+        if key(extra) not in existing:
+            result.append(dict(extra))
+            existing.add(key(extra))
+    return result
 
 
 def span_of(jc: str):
@@ -535,7 +575,7 @@ def main():
     )
     parser.add_argument(
         "--notes",
-        default="2026-12-28 机械工程下学期按新导出更新：大学物理Ⅰ改为大学物理A1、大学物理实验I更名大学物理实验Ⅰ，工程力学、计算机绘图训练、工程图学综合技能实训调整安排；上学期无变化。",
+        default="2026-12-28 机械工程下学期按新导出更新；另补录1/2班第17-18周周四第3-4节《高等数学A1》（YTZ217）。其他专业未变。",
     )
     args = parser.parse_args()
     if not args.revision or "/" in args.revision or "\\" in args.revision:
@@ -597,6 +637,9 @@ def main():
                                 language,
                                 jp_rows,
                             )
+                        selected = apply_manual_additions(
+                            major["id"], term, selected
+                        )
                         variant = {
                             "collegeId": college_id,
                             "majorId": major["id"],
@@ -715,6 +758,7 @@ def main():
         "note": "重新逐学院逐专业导出的2026级课表。下学期按当前导出使用；2027级暂未提供。",
         "files": [],
         "notes": [
+            "2026-12-28 手工补录：机械工程1班/2班（英语/日语）第17-18周周四第3-4节增加《高等数学A1》（课程序号2610040，教师狄勇婧，教室YTZ217），依据教师通知。",
             "2026-12-28 机械工程导出更新：上学期采用下载 (1).xls（排课与 12-21 版一致），下学期采用下载 (2).xls。",
             "2026-12-28 下学期更新内容：《大学物理Ⅰ》改为《大学物理A1》（3学分）；《大学物理实验I》更名为《大学物理实验Ⅰ》；《工程力学》（2620098）由周一1-2节调整为周二3-4节；《计算机绘图训练》《工程图学综合技能实训》调整周次和教室，2班《工程图学综合技能实训》（2620100）由1-18周无教室占位改为18-19周、教室YTS406。",
             "2026-12-21 机械工程导出更新：上学期采用下载 (1).xls、下学期采用下载 (2).xls；旧版 下载 (8).xls / 下载 (7).xls 已备份。",
